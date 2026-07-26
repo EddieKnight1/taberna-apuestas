@@ -1,0 +1,53 @@
+<div class="taberna-casino">
+  {{#if limitReached}}
+    <p class="hint limit-reached">
+      Ya has jugado tus {{dailyLimit}} partidas de hoy en La Taberna. Vuelve mañana.
+    </p>
+  {{else}}
+    <p class="hint">
+      Elige tu personaje y la apuesta antes de retar.
+      {{#if remainingGames}}Te quedan {{remainingGames}} partida(s) hoy.{{/if}}
+    </p>
+
+    <div class="form-group">
+      <label>Tu personaje</label>
+      <select name="actorId">
+        {{#each actors}}
+          <option value="{{this.id}}">{{this.name}}</option>
+        {{/each}}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Apuesta (gp)</label>
+      <input type="number" name="wager" value="{{wagerDefault}}" min="{{minWagerGp}}" step="1" />
+    </div>
+    {{#if wagerHint}}<p class="hint wager-hint">{{wagerHint}}</p>{{/if}}
+
+    <hr />
+
+    {{#each games}}
+      <section class="game-section">
+        <h3><i class="{{icon}}"></i> {{label}}</h3>
+        <p class="hint">{{description}}</p>
+
+        {{#if allowAI}}
+          <button type="button" data-action="challenge-ai" data-game-id="{{id}}">🎲 Jugar contra la IA</button>
+        {{/if}}
+
+        {{#if users.length}}
+          <ul class="user-list">
+            {{#each users}}
+              <li>
+                <span>{{this.name}}</span>
+                <button type="button" data-action="challenge-user" data-user-id="{{this.id}}" data-game-id="{{../id}}">Retar</button>
+              </li>
+            {{/each}}
+          </ul>
+        {{else}}
+          <p class="hint">No hay más jugadores conectados ahora mismo.</p>
+        {{/if}}
+      </section>
+    {{/each}}
+  {{/if}}
+</div>

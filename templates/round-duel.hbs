@@ -1,0 +1,47 @@
+<div class="taberna-game taberna-round-duel">
+  <p class="pot">Bote: <strong>{{wagerGpEach}} gp</strong> cada uno (total {{wagerGpTotal}} gp)</p>
+  <p class="round-indicator">Ronda {{round}} — al mejor de {{maxRounds}} (gana quien llegue antes a {{roundsToWin}})</p>
+
+  <div class="players">
+    {{#each players}}
+      <div class="player-box {{#if this.isMe}}is-me{{/if}}">
+        <h4>
+          {{#if this.colorHex}}<span class="color-swatch" style="background-color:{{this.colorHex}}"></span>{{/if}}
+          {{this.name}} {{#if this.isAI}}🤖{{/if}}
+        </h4>
+        <p>Rondas ganadas: {{this.roundsWon}}</p>
+        <div class="dice-row">
+          {{#if this.lastRoll}}
+            <span class="die" {{#if this.colorHex}}style="border-color:{{this.colorHex}}"{{/if}}>{{this.lastRoll}}</span>
+          {{else}}
+            <span class="die hidden" {{#if this.colorHex}}style="border-color:{{this.colorHex}}"{{/if}}>?</span>
+          {{/if}}
+        </div>
+        {{#if this.ready}}
+          {{#unless this.lastRoll}}<p class="hint">Ha tirado…</p>{{/unless}}
+        {{else}}
+          <p class="hint">Todavía no ha tirado</p>
+        {{/if}}
+      </div>
+    {{/each}}
+  </div>
+
+  {{#if canRoll}}
+    <button type="button" data-action="roll">🎲 Tirar</button>
+  {{else if waitingForRival}}
+    <p class="hint">Ya has tirado. Esperando a tu rival…</p>
+  {{/if}}
+
+  <div class="log">
+    {{#each log}}
+      <p>{{this}}</p>
+    {{/each}}
+  </div>
+
+  {{#if ended}}
+    <div class="ended-banner">
+      <h3>{{winnerName}} se lleva el bote de {{wagerGpTotal}} gp</h3>
+      <button type="button" data-action="close-game">Cerrar</button>
+    </div>
+  {{/if}}
+</div>

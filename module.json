@@ -1,0 +1,39 @@
+{
+  "id": "taberna-apuestas",
+  "title": "La Taberna de las Apuestas",
+  "description": "Minijuegos de apuestas (Perudo, Duelo de Dados, Pulsos) contra otros jugadores o contra la IA, usando el oro de la ficha de personaje. Compatible con D&D 5e. Integración opcional con Dice So Nice.",
+  "version": "1.0.0",
+  "compatibility": {
+    "minimum": "13",
+    "verified": "14.363",
+    "maximum": "14"
+  },
+  "relationships": {
+    "systems": [
+      { "id": "dnd5e", "type": "system", "compatibility": { "minimum": "4.0", "verified": "5.3.0" } }
+    ],
+    "recommends": [
+      { "id": "dice-so-nice", "type": "module", "reason": "Anima las tiradas en 3D si está instalado; el módulo funciona igual de bien sin él." }
+    ]
+  },
+  "authors": [
+    {
+      "name": "Eddie Knight",
+      "url": "https://github.com/EddieKnight1",
+      "discord": "https://discord.gg/KzEm4wrNff"
+    }
+  ],
+  "esmodules": ["scripts/main.js"],
+  "styles": ["styles/casino.css"],
+  "languages": [
+    { "lang": "es", "name": "Español", "path": "lang/es.json" }
+  ],
+  "socket": true,
+  "url": "https://github.com/EddieKnight1/taberna-apuestas",
+  "manifest": "https://github.com/EddieKnight1/taberna-apuestas/releases/latest/download/module.json",
+  "download": "https://github.com/EddieKnight1/taberna-apuestas/releases/latest/download/module.zip",
+  "bugs": "https://github.com/EddieKnight1/taberna-apuestas/issues",
+  "readme": "https://github.com/EddieKnight1/taberna-apuestas/blob/main/README.md",
+  "changelog": "https://github.com/EddieKnight1/taberna-apuestas/blob/main/CHANGELOG.md",
+  "license": "https://github.com/EddieKnight1/taberna-apuestas/blob/main/LICENSE"
+}

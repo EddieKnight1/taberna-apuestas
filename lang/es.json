@@ -1,0 +1,10 @@
+{
+  "TABERNA.OpenCasino": "Abrir la Taberna de Apuestas",
+  "TABERNA.CasinoTitle": "La Taberna de las Apuestas",
+  "TABERNA.PerudoTitle": "Perudo — Dados del Mentiroso",
+  "TABERNA.ChallengeReceivedTitle": "¡Te retan a Perudo!",
+  "TABERNA.Accept": "Aceptar",
+  "TABERNA.Decline": "Rechazar",
+  "TABERNA.NotEnoughFunds": "No tienes suficiente oro para esta apuesta.",
+  "TABERNA.OpponentNotEnoughFunds": "Tu rival no tiene suficiente oro para esta apuesta."
+}

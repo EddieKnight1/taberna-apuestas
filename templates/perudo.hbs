@@ -1,0 +1,63 @@
+<div class="taberna-game taberna-perudo">
+  <p class="pot">Bote: <strong>{{wagerGpEach}} gp</strong> cada uno (total {{wagerGpTotal}} gp)</p>
+
+  <div class="players">
+    {{#each players}}
+      <div class="player-box {{#if this.isTurn}}active-turn{{/if}} {{#if this.isMe}}is-me{{/if}}">
+        <h4>
+          {{#if this.colorHex}}<span class="color-swatch" style="background-color:{{this.colorHex}}"></span>{{/if}}
+          {{this.name}} {{#if this.isAI}}🤖{{/if}}
+        </h4>
+        <p>Dados restantes: {{this.diceCount}}</p>
+        <div class="dice-row">
+          {{#each this.visibleDice}}
+            <span class="die face-{{this}}" {{#if ../colorHex}}style="border-color:{{../colorHex}}"{{/if}}>{{this}}</span>
+          {{/each}}
+          {{#if this.hiddenCount}}
+            <span class="die hidden" {{#if this.colorHex}}style="border-color:{{this.colorHex}}"{{/if}}>?</span>×{{this.hiddenCount}}
+          {{/if}}
+        </div>
+      </div>
+    {{/each}}
+  </div>
+
+  <div class="current-bid">
+    {{#if currentBid}}
+      <p>Apuesta actual: <strong>{{currentBid.quantity}} × {{currentBid.faceLabel}}</strong> (de {{currentBid.playerName}})</p>
+    {{else}}
+      <p>Aún no hay apuesta. {{firstPlayerName}} empieza.</p>
+    {{/if}}
+  </div>
+
+  {{#if myTurn}}
+    <div class="actions">
+      <div class="bid-form">
+        <input type="number" name="bid-quantity" min="1" value="{{suggestedQuantity}}" />
+        <select name="bid-face">
+          {{#each faceOptions}}
+            <option value="{{this.value}}" {{#if this.selected}}selected{{/if}}>{{this.label}}</option>
+          {{/each}}
+        </select>
+        <button type="button" data-action="place-bid">Subir apuesta</button>
+      </div>
+      {{#if currentBid}}
+        <button type="button" data-action="call-dudo" class="dudo-btn">¡Dudo!</button>
+      {{/if}}
+    </div>
+  {{else}}
+    <p class="hint">Esperando a {{turnPlayerName}}…</p>
+  {{/if}}
+
+  <div class="log">
+    {{#each log}}
+      <p>{{this}}</p>
+    {{/each}}
+  </div>
+
+  {{#if ended}}
+    <div class="ended-banner">
+      <h3>{{winnerName}} se lleva el bote de {{wagerGpTotal}} gp</h3>
+      <button type="button" data-action="close-game">Cerrar</button>
+    </div>
+  {{/if}}
+</div>

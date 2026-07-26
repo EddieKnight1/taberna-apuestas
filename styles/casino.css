@@ -1,0 +1,193 @@
+.taberna-casino, .taberna-game {
+  padding: 8px;
+  font-size: 14px;
+}
+
+.taberna-casino .hint, .taberna-game .hint {
+  opacity: 0.7;
+  font-style: italic;
+}
+
+.taberna-casino .limit-reached {
+  font-weight: bold;
+  font-style: normal;
+  opacity: 1;
+  color: #b23c3c;
+}
+
+.taberna-casino .wager-hint {
+  margin-top: -4px;
+}
+
+.taberna-casino .game-section {
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(122, 92, 62, 0.4);
+}
+
+.taberna-casino .game-section h3 {
+  margin: 0 0 2px 0;
+}
+
+.taberna-casino .form-group {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.taberna-casino .user-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.taberna-casino .user-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 0;
+}
+
+.taberna-game .players {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.taberna-game .player-box {
+  flex: 1;
+  border: 1px solid #7a5c3e;
+  border-radius: 6px;
+  padding: 6px;
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.taberna-game .player-box.active-turn {
+  border-color: #c98a2c;
+  box-shadow: 0 0 6px #c98a2c;
+}
+
+.taberna-game .dice-row {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.taberna-game .die {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  background: #fff;
+  color: #222;
+  border: 2px solid #999;
+  font-weight: bold;
+}
+
+.color-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 4px;
+  vertical-align: middle;
+  border: 1px solid rgba(0, 0, 0, 0.3);
+}
+
+.taberna-game .die.hidden {
+  background: #444;
+  color: #ccc;
+}
+
+.taberna-game .die.face-1 {
+  background: #f4d35e;
+}
+
+.taberna-game .current-bid {
+  margin: 8px 0;
+  font-size: 15px;
+}
+
+.taberna-game .player-box.is-me {
+  border-style: dashed;
+}
+
+.taberna-round-duel .round-indicator {
+  font-size: 13px;
+  opacity: 0.8;
+  margin-top: -4px;
+}
+
+.taberna-pulsos .streak-dots {
+  display: flex;
+  gap: 4px;
+  margin: 4px 0;
+}
+
+.taberna-pulsos .dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid #7a5c3e;
+  background: transparent;
+}
+
+.taberna-pulsos .dot.filled {
+  background: #c98a2c;
+}
+
+.taberna-pulsos .con-pool {
+  font-size: 12px;
+  opacity: 0.85;
+}
+
+.taberna-pulsos .con-pool.fatigued {
+  color: #b23c3c;
+  font-weight: bold;
+  opacity: 1;
+}
+
+.taberna-pulsos [data-action="roll"], .taberna-round-duel [data-action="roll"] {
+  width: 100%;
+  padding: 6px;
+  font-size: 15px;
+}
+
+.taberna-perudo .actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.taberna-perudo .bid-form {
+  display: flex;
+  gap: 6px;
+}
+
+.taberna-perudo .bid-form input {
+  width: 60px;
+}
+
+.taberna-perudo .dudo-btn {
+  background: #8b1e1e;
+  color: white;
+}
+
+.taberna-game .log {
+  margin-top: 10px;
+  max-height: 90px;
+  overflow-y: auto;
+  font-size: 12px;
+  opacity: 0.85;
+}
+
+.taberna-game .ended-banner {
+  margin-top: 10px;
+  text-align: center;
+  border-top: 1px solid #7a5c3e;
+  padding-top: 8px;
+}
