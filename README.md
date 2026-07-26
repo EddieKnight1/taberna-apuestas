@@ -128,11 +128,11 @@ El GM puede ajustar estos interruptores desde el menú estándar de Foundry
 
 ## Instalación
 
-**Opción A — desde el manifiesto (una vez publicado en GitHub):**
+**Opción A — desde el manifiesto:**
 En Foundry, pestaña *Add-on Modules* → *Install Module*, y pega en
 "Manifest URL":
 ```
-https://github.com/TU-USUARIO/taberna-apuestas/releases/latest/download/module.json
+https://github.com/EddieKnight1/taberna-apuestas/releases/latest/download/module.json
 ```
 
 **Opción B — manual:**
@@ -213,34 +213,6 @@ https://github.com/TU-USUARIO/taberna-apuestas/releases/latest/download/module.j
   (o además de) el oro.
 - Soporte multi-sistema (Pathfinder 2e, etc.) generalizando `currency.js` y
   `dnd5e-actor.js`.
-
-## Publicar una nueva versión (para el mantenedor)
-
-Antes de la primera publicación, sustituye `TU-USUARIO` y `TU-NOMBRE` por
-los tuyos en `module.json` y `LICENSE`.
-
-A partir de ahí, el ciclo para cada versión nueva es:
-
-1. Haz tus cambios y haz commit/push a `main` (no hace falta tocar
-   `module.json` a mano: el workflow ajusta la versión automáticamente).
-2. En GitHub, crea un **tag** con el número de versión, p.ej. `1.1.0`
-   (con o sin la `v` delante, da igual).
-3. Publica una **Release** de GitHub a partir de ese tag.
-4. El workflow `.github/workflows/release.yml` se dispara solo: ajusta
-   `version` en `module.json` al número del tag, empaqueta el módulo en
-   `module.zip`, y adjunta ambos ficheros a la Release.
-5. El `manifest`/`download` de `module.json` apuntan siempre a
-   `.../releases/latest/download/...`, así que en cuanto la Release
-   termine de publicarse, cualquiera que ya tenga el módulo instalado verá
-   la actualización disponible en Foundry sin que tengas que tocar nada
-   más.
-
-Si además quieres que aparezca en el buscador oficial de módulos de
-Foundry (*Install Module* → lista integrada, no solo por URL), tienes que
-enviarlo aparte desde
-[foundryvtt.com/community/packages/create](https://foundryvtt.com/community/packages/create)
-con la URL de tu `manifest`; eso ya es un paso manual en la web de
-Foundry, no algo que se resuelva con ficheros del repositorio.
 
 ## Licencia
 
