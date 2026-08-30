@@ -1,8 +1,8 @@
 {
   "id": "taberna-apuestas",
   "title": "La Taberna de las Apuestas",
-  "description": "Minijuegos de apuestas (Perudo, Duelo de Dados, Pulsos) contra otros jugadores o contra la IA, usando el oro de la ficha de personaje. Compatible con D&D 5e. Integración opcional con Dice So Nice.",
-  "version": "1.0.0",
+  "description": "Minijuegos de taberna para D&D 5e: apuesta oro contra otros jugadores o contra la IA (Perudo, Duelo de Dados, Pulsos) y elabora pociones con un desafío de habilidades de tres rondas. Integración opcional con Dice So Nice.",
+  "version": "1.1.0",
   "compatibility": {
     "minimum": "13",
     "verified": "14.363",
@@ -10,10 +10,21 @@
   },
   "relationships": {
     "systems": [
-      { "id": "dnd5e", "type": "system", "compatibility": { "minimum": "4.0", "verified": "5.3.0" } }
+      {
+        "id": "dnd5e",
+        "type": "system",
+        "compatibility": {
+          "minimum": "4.0",
+          "verified": "5.3.0"
+        }
+      }
     ],
     "recommends": [
-      { "id": "dice-so-nice", "type": "module", "reason": "Anima las tiradas en 3D si está instalado; el módulo funciona igual de bien sin él." }
+      {
+        "id": "dice-so-nice",
+        "type": "module",
+        "reason": "Anima las tiradas en 3D si está instalado; el módulo funciona igual de bien sin él."
+      }
     ]
   },
   "authors": [
@@ -23,10 +34,18 @@
       "discord": "https://discord.gg/KzEm4wrNff"
     }
   ],
-  "esmodules": ["scripts/main.js"],
-  "styles": ["styles/casino.css"],
+  "esmodules": [
+    "scripts/main.js"
+  ],
+  "styles": [
+    "styles/casino.css"
+  ],
   "languages": [
-    { "lang": "es", "name": "Español", "path": "lang/es.json" }
+    {
+      "lang": "es",
+      "name": "Español",
+      "path": "lang/es.json"
+    }
   ],
   "socket": true,
   "url": "https://github.com/EddieKnight1/taberna-apuestas",

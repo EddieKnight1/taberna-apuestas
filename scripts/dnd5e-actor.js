@@ -7,6 +7,18 @@ export function getSkillBonus(actor, skillKey) {
   return actor?.system?.skills?.[skillKey]?.total ?? 0;
 }
 
+/**
+ * Bono de tirada de salvación de una característica. dnd5e ha guardado este
+ * dato en sitios distintos según la versión (un número suelto en las antiguas,
+ * un objeto con `value` en las modernas), así que se prueban ambos.
+ */
+export function getSaveBonus(actor, abilityKey) {
+  const save = actor?.system?.abilities?.[abilityKey]?.save;
+  if (Number.isFinite(save)) return save;
+  if (Number.isFinite(save?.value)) return save.value;
+  return actor?.system?.abilities?.[abilityKey]?.mod ?? 0;
+}
+
 /** Puntuación (no el modificador) de una característica. p.ej. getAbilityScore(actor, "con") */
 export function getAbilityScore(actor, abilityKey) {
   return actor?.system?.abilities?.[abilityKey]?.value ?? 10;

@@ -1,17 +1,26 @@
 import { actorFundsInCp, applyFundsDelta, gpToCp, cpToGpLabel } from "./currency.js";
-import { GAMES, getGameDef } from "./games-registry.js";
+import { GAMES, getGameDef, gamesOfKind } from "./games-registry.js";
 import { MODULE_ID, getSetting } from "./settings.js";
-import { getRemainingGamesToday, getDailyLimit, registerGamePlayed } from "./daily-limit.js";
+import {
+  getRemainingGamesToday, getDailyLimit, registerGamePlayed,
+  getRemainingCraftsToday, getDailyCraftLimit, registerCraftDone,
+} from "./daily-limit.js";
 import { myPlayableActors } from "./actor-access.js";
+import { RARITIES, getPotion } from "./potions-catalog.js";
+import { getRoundSkills } from "./crafting-skills.js";
+import { grantCraftedPotion } from "./potion-item.js";
+import { applyEffectsToActor } from "./potion-consumption.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const SOCKET_NAME = "module.taberna-apuestas";
 const AI_ID = "ai";
 
 /* ------------------------------------------------------------------ */
-/*  Vestíbulo: elegir personaje, apuesta y juego/rival                */
-/*  - Sin filtro -> "portal" con todos los juegos registrados          */
-/*  - Con onlyGameId -> muestra solo ese juego (para macros directas)  */
+/*  Vestíbulo. Hay dos portales distintos y esta clase sirve a los dos: */
+/*  - kind "wager": La Taberna, los juegos de apuestas contra alguien.  */
+/*  - kind "crafting": El Taller, los juegos de elaboración en solitario*/
+/*    (hoy pociones; mañana comida, armas o armaduras).                 */
+/*  Con onlyGameId se muestra un único juego (para las macros directas).*/
 /* ------------------------------------------------------------------ */
 export class CasinoApp extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
@@ -25,9 +34,10 @@ export class CasinoApp extends HandlebarsApplicationMixin(ApplicationV2) {
     body: { template: "modules/taberna-apuestas/templates/casino.hbs" },
   };
 
-  constructor({ onlyGameId, ...options } = {}) {
+  constructor({ onlyGameId, kind = "wager", ...options } = {}) {
     super(options);
     this.onlyGameId = onlyGameId ?? null;
+    this.kind = kind;
   }
 
   get title() {
@@ -35,17 +45,49 @@ export class CasinoApp extends HandlebarsApplicationMixin(ApplicationV2) {
       const g = getGameDef(this.onlyGameId);
       if (g) return g.label;
     }
-    return game.i18n.localize("TABERNA.CasinoTitle");
+    return this.kind === "crafting"
+      ? game.i18n.localize("TABERNA.WorkshopTitle")
+      : game.i18n.localize("TABERNA.CasinoTitle");
   }
 
   async _prepareContext() {
     const myActors = myPlayableActors(game.user);
+    const crafting = this.kind === "crafting";
+    const pool = this.onlyGameId
+      ? GAMES.filter((g) => g.id === this.onlyGameId)
+      : gamesOfKind(this.kind);
+
+    return crafting
+      ? { crafting: true, actors: actorOptions(myActors), ...this._craftingContext(pool) }
+      : { crafting: false, actors: actorOptions(myActors), ...this._wagerContext(pool) };
+  }
+
+  /** El Taller: cada juego trae su propio desplegable de qué elaborar. */
+  _craftingContext(pool) {
+    const remaining = getRemainingCraftsToday();
+    return {
+      games: pool.map((g) => ({
+        id: g.id,
+        label: g.label,
+        icon: g.icon,
+        description: g.description,
+        choiceLabel: g.choiceLabel ?? "Qué elaborar",
+        choices: typeof g.choices === "function" ? g.choices() : [],
+      })),
+      craftLimit: getDailyCraftLimit(),
+      remainingCrafts: Number.isFinite(remaining) ? remaining : null,
+      limitReached: Number.isFinite(remaining) && remaining <= 0,
+    };
+  }
+
+  /** La Taberna: apuesta común y lista de rivales. */
+  _wagerContext(pool) {
     const canChallengeGMs = game.user.isGM || getSetting("allowChallengingGM");
     const otherUsers = game.users
       .filter((u) => u.active && u.id !== game.user.id && (canChallengeGMs || !u.isGM))
       .map((u) => ({ id: u.id, name: u.name }));
     const aiGloballyAllowed = getSetting("allowAIOpponent");
-    const games = GAMES.filter((g) => !this.onlyGameId || g.id === this.onlyGameId).map((g) => ({
+    const games = pool.map((g) => ({
       id: g.id,
       label: g.label,
       icon: g.icon,
@@ -53,8 +95,7 @@ export class CasinoApp extends HandlebarsApplicationMixin(ApplicationV2) {
       allowAI: g.allowAI !== false && aiGloballyAllowed,
       users: otherUsers,
     }));
-    const dailyLimit = getDailyLimit();
-    const remainingGames = getRemainingGamesToday();
+
     const minWagerGp = getSetting("minWagerGp");
     const maxWagerGp = getSetting("maxWagerGp");
     let wagerDefault = Math.max(10, minWagerGp);
@@ -64,15 +105,15 @@ export class CasinoApp extends HandlebarsApplicationMixin(ApplicationV2) {
     else if (minWagerGp > 0) wagerHint = `Mínimo ${minWagerGp} gp.`;
     else if (maxWagerGp > 0) wagerHint = `Máximo ${maxWagerGp} gp.`;
 
+    const remainingGames = getRemainingGamesToday();
     return {
-      actors: myActors.map((a) => ({ id: a.id, name: a.name })),
       users: otherUsers,
       games,
       minWagerGp,
       maxWagerGp,
       wagerDefault,
       wagerHint,
-      dailyLimit,
+      dailyLimit: getDailyLimit(),
       remainingGames: Number.isFinite(remainingGames) ? remainingGames : null,
       limitReached: Number.isFinite(remainingGames) && remainingGames <= 0,
     };
@@ -85,6 +126,23 @@ export class CasinoApp extends HandlebarsApplicationMixin(ApplicationV2) {
     this.element.querySelectorAll("[data-action='challenge-user']").forEach((btn) =>
       btn.addEventListener("click", () => this._challenge(btn.dataset.userId, btn.dataset.gameId))
     );
+    this.element.querySelectorAll("[data-action='start-solo']").forEach((btn) =>
+      btn.addEventListener("click", () => this._startSolo(btn.dataset.gameId))
+    );
+  }
+
+  /** Juegos de elaboración: no hay rival ni apuesta común que leer. */
+  _startSolo(gameType) {
+    const actorId = this.element.querySelector("select[name='actorId']")?.value;
+    if (!actorId) return ui.notifications.warn("Elige primero un personaje.");
+    // Cada juego del taller tiene su propio desplegable dentro de su sección.
+    const choiceId = this.element.querySelector(`select[data-choice-for='${gameType}']`)?.value;
+    game.tabernaApuestas.startSoloGame({
+      actor: game.actors.get(actorId),
+      gameType,
+      options: { choiceId },
+    });
+    this.close();
   }
 
   _readForm() {
@@ -137,8 +195,61 @@ export class TabernaController {
     game.socket.on(SOCKET_NAME, (msg) => this._onSocketMessage(msg));
   }
 
+  /** La Taberna: los juegos de apuestas. */
   openCasino(options = {}) {
-    new CasinoApp(options).render(true);
+    return this._openPortal({ ...options, kind: "wager" });
+  }
+
+  /** El Taller: los juegos de elaboración. */
+  openWorkshop(options = {}) {
+    return this._openPortal({ ...options, kind: "crafting" });
+  }
+
+  /**
+   * Abre un portal. Si el renderizado falla (una plantilla que no carga, un
+   * ajuste que no está), el usuario tiene que enterarse: una ventana que no
+   * aparece y no dice nada es el peor de los fallos posibles.
+   */
+  _openPortal(options) {
+    if (options.onlyGameId && !getGameDef(options.onlyGameId)) {
+      ui.notifications.warn(`No existe ningún juego con el id "${options.onlyGameId}".`);
+      return null;
+    }
+    try {
+      const app = new CasinoApp(options);
+      Promise.resolve(app.render(true)).catch((err) => reportPortalError(err));
+      return app;
+    } catch (err) {
+      reportPortalError(err);
+      return null;
+    }
+  }
+
+  /**
+   * Informe de estado, para cuando algo no responde. Se llama desde la consola
+   * con game.tabernaApuestas.diagnose().
+   */
+  diagnose() {
+    const report = {
+      version: game.modules.get(MODULE_ID)?.version ?? "?",
+      foundry: game.version,
+      sistema: `${game.system?.id} ${game.system?.version}`,
+      juegosApuestas: gamesOfKind("wager").map((g) => g.id),
+      juegosElaboracion: gamesOfKind("crafting").map((g) => g.id),
+      ajustesLegibles: {},
+      compendiosConfigurados: getSetting("itemPacks"),
+      personajesDisponibles: myPlayableActors(game.user).map((a) => a.name),
+      partidasAbiertas: this.games.size,
+    };
+    for (const key of ["dailyGameLimit", "dailyCraftLimit", "automatePotionEffects", "applyMishapDamage"]) {
+      try {
+        report.ajustesLegibles[key] = game.settings.get(MODULE_ID, key);
+      } catch {
+        report.ajustesLegibles[key] = "NO REGISTRADO";
+      }
+    }
+    console.log("Taberna de Apuestas | diagnóstico:", report);
+    return report;
   }
 
   /* ---------------- vs IA (todo local, sin red) ---------------- */
@@ -173,6 +284,64 @@ export class TabernaController {
     });
     g.start();
     const record = { game: g, type: gameType, hostUserId: game.user.id, guestUserId: AI_ID, app: null, settled: false };
+    this.games.set(id, record);
+    record.app = new def.AppClass(id, { label: def.label });
+    record.app.render(true);
+  }
+
+  /* ---------------- juego en solitario (elaboración) ---------------- */
+  /**
+   * Arranca un juego de un solo jugador. No hay reto, ni socket, ni bote: se
+   * cobra el coste al empezar y al terminar se liquida con la lógica propia
+   * del juego (ver _settleSolo).
+   */
+  async startSoloGame({ actor, gameType, options = {} }) {
+    const def = getGameDef(gameType);
+    if (!def) return ui.notifications.warn(`El juego "${gameType}" no está registrado.`);
+    if (def.solo !== true) return ui.notifications.warn(`${def.label} no es un juego en solitario.`);
+    if (!actor) return ui.notifications.warn("Elige primero un personaje.");
+
+    const potion = getPotion(options.choiceId ?? options.potionId);
+    if (!potion) return ui.notifications.warn("Elige qué poción quieres elaborar.");
+
+    const remaining = getRemainingCraftsToday();
+    if (Number.isFinite(remaining) && remaining <= 0) {
+      return ui.notifications.warn(
+        `Ya has elaborado tus ${getDailyCraftLimit()} poción(es) de hoy. Vuelve mañana.`
+      );
+    }
+
+    const rarity = RARITIES[potion.rarity];
+    const costCp = gpToCp(getSetting(rarity.costSetting));
+    if (actorFundsInCp(actor) < costCp) {
+      return ui.notifications.error(
+        `${actor.name} no tiene los ${cpToGpLabel(costCp)} gp que cuestan los ingredientes.`
+      );
+    }
+
+    // Los ingredientes se pagan por adelantado y no se devuelven: es el riesgo
+    // que justifica que elaborar salga mucho más barato que comprar.
+    try {
+      await applyFundsDelta(actor, -costCp);
+    } catch (err) {
+      return ui.notifications.error(err.message);
+    }
+    await registerCraftDone(game.user);
+
+    const id = foundry.utils.randomID();
+    const g = new def.EngineClass({
+      id,
+      wagerCp: costCp,
+      players: [{ id: game.user.id, name: actor.name, actorId: actor.id, ...extraFor(def, actor) }],
+      potion,
+      dc: rarity.dc,
+      roundSkills: getRoundSkills(),
+    });
+    g.start();
+    const record = {
+      game: g, type: gameType, hostUserId: game.user.id, guestUserId: null,
+      solo: true, app: null, settled: false,
+    };
     this.games.set(id, record);
     record.app = new def.AppClass(id, { label: def.label });
     record.app.render(true);
@@ -360,6 +529,9 @@ export class TabernaController {
   }
 
   _broadcastState(record) {
+    // En solitario no hay a quién enviar el estado; y emitirlo sin
+    // destinatario haría que lo procesaran TODOS los clientes conectados.
+    if (record.solo) return void record.app?.render();
     game.socket.emit(SOCKET_NAME, {
       type: "state",
       toUserId: record.guestUserId,
@@ -514,6 +686,8 @@ export class TabernaController {
     if (record.settled) return; // evita cobrar/pagar dos veces
     record.settled = true;
 
+    if (record.solo) return this._settleSolo(record);
+
     const g = record.game;
     const meIndex = g.players.findIndex((p) => p.id === game.user.id);
     if (meIndex === -1) return; // no soy parte de esta partida
@@ -552,6 +726,134 @@ export class TabernaController {
       }
     }
   }
+
+  /**
+   * Cierre de un juego en solitario. De momento solo lo usa la elaboración de
+   * pociones: no hay bote que repartir, lo que hay que hacer es entregar (o
+   * no) el objeto resultante y contarlo en el chat.
+   */
+  async _settleSolo(record) {
+    const g = record.game;
+    const def = getGameDef(record.type);
+    const actor = game.actors.get(g.players[0].actorId);
+
+    await applyMishapDamage(actor, g);
+    await applyMishapStatuses(actor, g);
+
+    const result = await grantCraftedPotion(actor, g);
+    record.craftResult = describeCraftResult(result, g);
+    record.app?.render();
+
+    if (result.created) ui.notifications.info(record.craftResult);
+    else ui.notifications.warn(record.craftResult);
+
+    if (getSetting("announceResultsInChat")) {
+      const lines = [
+        `⚗️ <strong>${def?.label ?? "Elaboración"}</strong>: <strong>${g.players[0].name}</strong> ` +
+          `intenta elaborar ${g.potion.name} (CD ${g.dc}) y obtiene <strong>${g.qualityLabel}</strong> ` +
+          `con ${g.successes} de 3 éxitos.`,
+      ];
+      for (const e of g.effects) lines.push(`<em>Efecto adicional — ${e.label}:</em> ${e.text}`);
+      for (const dw of g.drawbacks) lines.push(`<em>Inconveniente — ${dw.label}:</em> ${dw.text}`);
+      for (const m of g.mishaps) lines.push(`<em>Percance — ${m.label}:</em> ${m.text}`);
+      ChatMessage.create({ content: lines.join("<br />") }).catch((e) =>
+        console.error("Taberna de Apuestas | No se pudo publicar el resultado en el chat:", e)
+      );
+    }
+  }
+}
+
+/**
+ * Aplica a la ficha el daño de los percances (la explosión). La cifra ya viene
+ * tirada por el motor; aquí solo se resta.
+ *
+ * dnd5e ha cambiado la firma de applyDamage entre versiones: la moderna acepta
+ * una lista de {value, type} y la antigua un número. Se prueban las dos antes
+ * de rendirse y avisar de que hay que restarlo a mano.
+ */
+async function applyMishapDamage(actor, g) {
+  if (!getSetting("applyMishapDamage")) return;
+  const pending = g.mishapDamage ?? [];
+  if (!actor || !pending.length) return;
+
+  for (const damage of pending) {
+    if (!(damage.total > 0)) continue;
+    try {
+      if (typeof actor.applyDamage !== "function") throw new Error("applyDamage no disponible");
+      try {
+        await actor.applyDamage([{ value: damage.total, type: damage.type }]);
+      } catch {
+        await actor.applyDamage(damage.total);
+      }
+      ui.notifications.warn(`${actor.name} sufre ${damage.total} de daño por la explosión.`);
+    } catch (err) {
+      console.warn("Taberna de Apuestas | No se pudo aplicar el daño del percance:", err);
+      ui.notifications.warn(
+        `La explosión hace ${damage.total} de daño de ${damage.type}, pero no se pudo aplicar automáticamente: réstalo a mano.`
+      );
+    }
+  }
+}
+
+/**
+ * Aplica al alquimista las condiciones que se haya ganado durante la
+ * elaboración (los "Humos tóxicos" cuya salvación ha fallado). La tirada ya la
+ * ha resuelto el motor; aquí solo se pone la condición en la ficha.
+ */
+async function applyMishapStatuses(actor, g) {
+  if (!getSetting("applyMishapDamage")) return;
+  const pending = g.mishapStatuses ?? [];
+  if (!actor || !pending.length) return;
+
+  const effects = pending.map((entry) => ({
+    name: `${entry.label} — ${entry.condition}`,
+    img: "icons/svg/poison.svg",
+    statuses: [...entry.statuses],
+    duration: entry.seconds ? { seconds: entry.seconds } : {},
+    description: `Percance durante la elaboración: ${entry.condition}.`,
+  }));
+
+  const ok = await applyEffectsToActor(actor, effects);
+  if (ok) {
+    ui.notifications.warn(`${actor.name} queda ${pending.map((p) => p.condition).join(", ")} por el percance.`);
+  } else {
+    ui.notifications.warn(
+      `El percance deja a ${actor.name} ${pending.map((p) => p.condition).join(", ")}, pero no se pudo aplicar: hazlo a mano.`
+    );
+  }
+}
+
+/** Mensaje para el jugador sobre qué ha pasado con el objeto resultante. */
+function describeCraftResult(result, g) {
+  if (result.created) {
+    const many = result.quantity > 1 ? ` (x${result.quantity})` : "";
+    const manual = result.manual?.length
+      ? ` Aplica a mano: ${result.manual.join(", ")}.`
+      : "";
+    return `${result.name}${many} se añade a tu inventario.${manual}`;
+  }
+  switch (result.reason) {
+    case "failed":
+      return "La elaboración se echó a perder: no hay ninguna poción que añadir.";
+    case "notFound":
+      return `No se encontró "${result.searched[0]}" en los compendios configurados, así que la poción no se ` +
+        `ha creado en la ficha. Añade el compendio que la contenga en "Pociones: compendios de origen".`;
+    case "noActor":
+      return "No se pudo encontrar la ficha del personaje para añadirle la poción.";
+    default:
+      return `No se pudo crear la poción en la ficha: ${result.error ?? "error desconocido"}.`;
+  }
+}
+
+function reportPortalError(err) {
+  console.error("Taberna de Apuestas | No se pudo abrir el portal:", err);
+  ui.notifications.error(
+    "La Taberna no pudo abrir la ventana. Abre la consola (F12) para ver el error."
+  );
+}
+
+function actorOptions(actors) {
+  return actors.map((a) => ({ id: a.id, name: a.name }));
 }
 
 /** Datos extra (p.ej. bono de Atletismo) que un juego pida calcular a partir de la ficha de un jugador. */

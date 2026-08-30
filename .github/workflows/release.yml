@@ -1,0 +1,57 @@
+name: Publicar release del módulo
+
+# Se dispara al empujar un tag "vX.Y.Z". El workflow valida que la versión de
+# module.json coincide con el tag, empaqueta module.zip y publica la Release
+# con module.zip + module.json como assets.
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extraer la versión del tag
+        id: tag
+        run: echo "version=${GITHUB_REF#refs/tags/v}" >> "$GITHUB_OUTPUT"
+
+      - name: Extraer la versión de module.json
+        id: module
+        run: echo "version=$(jq -r '.version' module.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Comprobar que el tag coincide con module.json
+        run: |
+          if [ "${{ steps.tag.outputs.version }}" != "${{ steps.module.outputs.version }}" ]; then
+            echo "El tag (v${{ steps.tag.outputs.version }}) no coincide con la version de module.json (${{ steps.module.outputs.version }})"
+            exit 1
+          fi
+
+      - name: Comprobar que los scripts no tienen errores de sintaxis
+        run: |
+          for f in scripts/*.js; do
+            node --check "$f" || exit 1
+          done
+
+      - name: Crear module.zip
+        run: |
+          zip -r module.zip module.json README.md CHANGELOG.md LICENSE \
+            scripts templates styles lang -x "*.DS_Store"
+          echo "--- Contenido de module.zip ---"
+          unzip -l module.zip
+
+      - name: Publicar la Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            module.zip
+            module.json
+          generate_release_notes: true

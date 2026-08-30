@@ -1,4 +1,8 @@
 import { SKILLS_ES } from "./dnd5e-actor.js";
+import { DEFAULT_ROUND_SKILLS } from "./crafting-skills.js";
+import { CraftingSkillsMenu } from "./crafting-skills-menu.js";
+import { ItemSourcesMenu } from "./item-sources-menu.js";
+import { DEFAULT_ITEM_PACKS } from "./item-sources.js";
 
 export const MODULE_ID = "taberna-apuestas";
 
@@ -133,9 +137,163 @@ export function registerSettings() {
       choices: SKILLS_ES,
     });
   }
+
+  /* ---------------- Elaboración de Pociones ---------------- */
+
+  game.settings.register(MODULE_ID, "dailyCraftLimit", {
+    name: "Pociones: elaboraciones por jugador al día",
+    hint: "Cuántas pociones puede intentar elaborar cada jugador por día. Lleva su propia cuenta, separada del límite de partidas de apuestas: elaborar no gasta las partidas de Perudo del día. 0 = sin límite.",
+    scope: "world",
+    config: true,
+    type: Number,
+    default: 1,
+    range: { min: 0, max: 20, step: 1 },
+  });
+
+  const potionCosts = {
+    potionCostCommon: { label: "común", def: 12, shop: 50 },
+    potionCostUncommon: { label: "poco común", def: 50, shop: 200 },
+    potionCostRare: { label: "rara", def: 250, shop: 1000 },
+    potionCostVeryRare: { label: "muy rara", def: 1250, shop: 5000 },
+  };
+  for (const [key, { label, def, shop }] of Object.entries(potionCosts)) {
+    game.settings.register(MODULE_ID, key, {
+      name: `Pociones: coste de elaborar una ${label} (gp)`,
+      hint: `Lo que cuesta intentar elaborar una poción ${label}, ingredientes incluidos. Se cobra al empezar y no se devuelve aunque la elaboración fracase. Por defecto ${def} gp, un 25% del precio de referencia en tienda (${shop} gp).`,
+      scope: "world",
+      config: true,
+      type: Number,
+      default: def,
+      range: { min: 0, max: 20000, step: 1 },
+    });
+  }
+
+  const sourcesMenuOk = registerMenuSafely("itemSourcesMenu", {
+    name: "Pociones: compendios de origen",
+    label: "Configurar compendios",
+    hint: "Elige de qué compendios se clonan las pociones y en qué orden se consultan. El del sistema dnd5e no las trae todas, así que aquí se pueden añadir módulos de objetos.",
+    icon: "fa-solid fa-book-atlas",
+    type: ItemSourcesMenu,
+    restricted: true,
+  });
+
+  game.settings.register(MODULE_ID, "itemPacks", {
+    // Normalmente se edita desde el menú de arriba. Si ese menú no se pudo
+    // registrar, se muestra como campo de texto para no perder la función.
+    name: "Pociones: compendios de origen (separados por comas)",
+    hint: "Colecciones de compendio, en orden de preferencia. Ejemplo: dnd5e.items,dnd-item-compendium-by-gwill.items",
+    scope: "world",
+    config: !sourcesMenuOk,
+    type: String,
+    default: DEFAULT_ITEM_PACKS.join(","),
+  });
+
+  game.settings.register(MODULE_ID, "searchAllItemPacks", {
+    name: "Pociones: buscar también en el resto de compendios",
+    hint: "Si la poción no aparece en ninguno de los compendios configurados, buscarla en cualquier otro compendio de objetos disponible antes de darse por vencido. Útil como red de seguridad, pero puede clonar una versión del objeto que no esperabas.",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: true,
+  });
+
+  game.settings.register(MODULE_ID, "automatePotionEffects", {
+    name: "Pociones: aplicar los efectos automáticamente",
+    hint: "Intenta que la poción elaborada HAGA lo que dicen las tablas al consumirla (coste de activación, dados de curación o daño, duración, puntos de golpe temporales, condiciones) en vez de dejarlo solo escrito en la descripción. Lo que no se pueda automatizar queda marcado como 'aplícalo a mano'. Desactívalo si prefieres controlar tú todos los efectos.",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: true,
+  });
+
+  game.settings.register(MODULE_ID, "applyMishapDamage", {
+    name: "Pociones: aplicar el daño de los percances",
+    hint: "Si un percance hace estallar el preparado, restar el daño directamente de los puntos de golpe del personaje. Si se desactiva, el daño se anuncia pero lo aplica el DM.",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: true,
+  });
+
+  const skillsMenuOk = registerMenuSafely("craftingSkillsMenu", {
+    name: "Elaboración: habilidades por ronda",
+    label: "Configurar habilidades",
+    hint: "Elige con casillas qué habilidades puede usar el jugador en cada una de las tres rondas de elaboración.",
+    icon: "fa-solid fa-flask",
+    type: CraftingSkillsMenu,
+    restricted: true,
+  });
+
+  // Las tres listas se guardan como texto (claves separadas por comas) y se
+  // editan desde el menú de arriba. Si el menú no se pudo registrar, se
+  // muestran como campos de texto para no quedarse sin poder cambiarlas.
+  const roundNames = ["Preparación", "Elaboración", "Acabado"];
+  DEFAULT_ROUND_SKILLS.forEach((defaults, i) => {
+    game.settings.register(MODULE_ID, `craftSkillsRound${i + 1}`, {
+      name: `Elaboración: habilidades de la ronda ${i + 1} (${roundNames[i]})`,
+      hint: "Claves de habilidad de dnd5e separadas por comas. Ejemplo: arc,nat,med,his",
+      scope: "world",
+      config: !skillsMenuOk,
+      type: String,
+      default: defaults.join(","),
+    });
+  });
 }
 
-/** Atajo para leer un ajuste sin repetir el MODULE_ID por todo el código. */
-export function getSetting(key) {
-  return game.settings.get(MODULE_ID, key);
+/**
+ * Registra una pantalla de ajustes sin que su fallo arrastre al resto.
+ * Foundry rechaza el menú si la clase no le encaja, y ese error, sin capturar,
+ * abortaba todo el registro de ajustes.
+ */
+function registerMenuSafely(key, data) {
+  try {
+    game.settings.registerMenu(MODULE_ID, key, data);
+    return true;
+  } catch (err) {
+    console.error(
+      `Taberna de Apuestas | No se pudo registrar la pantalla de ajustes "${key}". ` +
+        "Se usarán campos de texto en su lugar.",
+      err
+    );
+    return false;
+  }
 }
+
+/**
+ * Atajo para leer un ajuste sin repetir el MODULE_ID por todo el código.
+ *
+ * Nunca lanza: si un ajuste no llegó a registrarse (porque su registro falló),
+ * devolver un valor de reserva es mucho mejor que reventar la ventana que lo
+ * estaba leyendo y dejar al usuario sin ver nada.
+ */
+export function getSetting(key) {
+  try {
+    return game.settings.get(MODULE_ID, key);
+  } catch (err) {
+    console.warn(`Taberna de Apuestas | El ajuste "${key}" no está disponible; se usa el valor por defecto.`, err);
+    return FALLBACKS[key] ?? null;
+  }
+}
+
+const FALLBACKS = {
+  dailyGameLimit: 3,
+  gmExemptFromDailyLimit: true,
+  minWagerGp: 1,
+  maxWagerGp: 0,
+  allowAIOpponent: true,
+  announceResultsInChat: true,
+  announceAllRollsInChat: false,
+  allowChallengingGM: false,
+  useDiceSoNice: false,
+  sameDiceColorForAll: false,
+  pulsosSkillMode: "athletics",
+  dailyCraftLimit: 1,
+  potionCostCommon: 12,
+  potionCostUncommon: 50,
+  potionCostRare: 250,
+  potionCostVeryRare: 1250,
+  itemPacks: "dnd5e.items",
+  searchAllItemPacks: true,
+  automatePotionEffects: true,
+  applyMishapDamage: true,
+};

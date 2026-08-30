@@ -6,5 +6,9 @@
   "TABERNA.Accept": "Aceptar",
   "TABERNA.Decline": "Rechazar",
   "TABERNA.NotEnoughFunds": "No tienes suficiente oro para esta apuesta.",
-  "TABERNA.OpponentNotEnoughFunds": "Tu rival no tiene suficiente oro para esta apuesta."
+  "TABERNA.OpponentNotEnoughFunds": "Tu rival no tiene suficiente oro para esta apuesta.",
+  "TABERNA.PotionsTitle": "Elaboración de Pociones",
+  "TABERNA.NotEnoughIngredients": "No tienes suficiente oro para pagar los ingredientes.",
+  "TABERNA.WorkshopTitle": "El Taller de Elaboración",
+  "TABERNA.OpenWorkshop": "Abrir el Taller de Elaboración"
 }
