@@ -197,6 +197,16 @@ export function registerSettings() {
     default: true,
   });
 
+  game.settings.register(MODULE_ID, "craftedResaleFactor", {
+    name: "Pociones: multiplicador del precio de la poción elaborada",
+    hint: "El precio del objeto creado se calcula como coste de elaboración × calidad (×0,5 débil, ×1 estándar, ×2,5 perfecta) × este multiplicador, en vez de heredar el precio del compendio de origen. Como los comerciantes suelen pagar la mitad del precio marcado, el valor 2 hace que el jugador recupere el coste multiplicado por la calidad. Súbelo para que elaborar sea más rentable, bájalo para lo contrario. 0 = no tocar el precio y conservar el del compendio.",
+    scope: "world",
+    config: true,
+    type: Number,
+    default: 2,
+    range: { min: 0, max: 10, step: 0.5 },
+  });
+
   game.settings.register(MODULE_ID, "automatePotionEffects", {
     name: "Pociones: aplicar los efectos automáticamente",
     hint: "Intenta que la poción elaborada HAGA lo que dicen las tablas al consumirla (coste de activación, dados de curación o daño, duración, puntos de golpe temporales, condiciones) en vez de dejarlo solo escrito en la descripción. Lo que no se pueda automatizar queda marcado como 'aplícalo a mano'. Desactívalo si prefieres controlar tú todos los efectos.",
@@ -294,6 +304,7 @@ const FALLBACKS = {
   potionCostVeryRare: 1250,
   itemPacks: "dnd5e.items",
   searchAllItemPacks: true,
+  craftedResaleFactor: 2,
   automatePotionEffects: true,
   applyMishapDamage: true,
 };

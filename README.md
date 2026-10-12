@@ -146,6 +146,31 @@ poción, porque el compendio del sistema dnd5e no las trae todas. El orden
 decide además qué versión gana si un objeto está en varios. Si no aparece en
 ninguno, el módulo avisa diciendo qué nombre buscó y no crea nada.
 
+**Cuánto vale.** El precio del objeto creado **no se hereda del compendio de
+origen**: se calcula desde el coste de elaboración, para que las dos puntas de
+la economía estén ancladas a la misma cifra y un compendio con precios altos no
+convierta la elaboración en una imprenta de dinero.
+
+    precio = coste de elaboración × calidad × multiplicador de reventa
+
+La calidad vale ×0,5 en una poción débil, ×1 en una estándar y ×2,5 en una
+perfecta. Como lo normal es que un comerciante pague la mitad del precio
+marcado, el multiplicador por defecto de 2 hace que el jugador recupere el
+coste multiplicado por la calidad:
+
+| Rareza | Débil | Estándar | Perfecta |
+|---|---:|---:|---:|
+| Común | 12 gp | 24 gp | 60 gp |
+| Poco común | 50 gp | 100 gp | 250 gp |
+| Rara | 250 gp | 500 gp | 1.250 gp |
+| Muy rara | 1.250 gp | 2.500 gp | 6.250 gp |
+
+Es decir: una poción débil se vende por la mitad de lo que costó hacerla, una
+estándar por lo que costó, y solo una perfecta deja beneficio. Elaborar sigue
+mereciendo mucho la pena para usar las pociones uno mismo, pero deja de ser un
+negocio. El multiplicador es configurable, y puesto a 0 el objeto conserva el
+precio del compendio.
+
 **Qué hace el objeto por sí solo.** Con *Pociones: aplicar los efectos
 automáticamente* activado (por defecto), la poción elaborada aplica de verdad
 lo que dicen las tablas al consumirla:
@@ -246,6 +271,9 @@ El GM puede ajustar estos interruptores desde el menú estándar de Foundry
   ordenarlos.
 - **Pociones: buscar también en el resto de compendios** (por defecto activado):
   red de seguridad si la poción no aparece en ninguno de los configurados.
+- **Pociones: multiplicador del precio de la poción elaborada** (por defecto 2):
+  de él sale el precio del objeto creado, junto con el coste de elaboración y la
+  calidad. 0 conserva el precio que traiga el compendio de origen.
 - **Pociones: aplicar los efectos automáticamente** (por defecto activado): que
   la poción elaborada haga lo que dicen las tablas al consumirla, en vez de
   dejarlo solo escrito.

@@ -2,6 +2,7 @@ import { getSetting } from "./settings.js";
 import { RARITIES } from "./potions-catalog.js";
 import { searchPacks } from "./item-sources.js";
 import { automateOutcomes } from "./potion-automation.js";
+import { applyCraftedPrice } from "./potion-price.js";
 
 /**
  * Crea en la ficha del jugador la poción resultante de una elaboración.
@@ -56,7 +57,7 @@ export async function findSourceItem(potion) {
 }
 
 /** Bloque HTML con lo que ha salido en las tablas, para añadir a la descripción. */
-function craftingBlock(game_, automation) {
+function craftingBlock(game_, automation, price) {
   const potion = game_.potion;
   const rarity = RARITIES[potion.rarity];
   const rows = [];
@@ -65,6 +66,13 @@ function craftingBlock(game_, automation) {
     `<p><em>Elaborada artesanalmente — ${game_.qualityLabel} ` +
       `(${game_.successes} de 3 éxitos, CD ${game_.dc}, ${rarity.label}).</em></p>`
   );
+
+  if (price) {
+    rows.push(
+      `<p><em>Valorada en ${price.value} gp: una pieza casera de esta calidad vale ` +
+        `${formatMultiplier(price.quality)} lo que costó elaborarla (${price.cost} gp).</em></p>`
+    );
+  }
 
   const manual = new Set(automation?.manual ?? []);
   const mark = (entry) =>
@@ -89,6 +97,12 @@ function craftingBlock(game_, automation) {
   }
 
   return `<hr /><div class="taberna-craft-note">${rows.join("")}</div>`;
+}
+
+function formatMultiplier(multiplier) {
+  if (multiplier === 1) return "exactamente";
+  const text = String(multiplier).replace(".", ",");
+  return `${text} veces`;
 }
 
 const QUALITY_SUFFIX = {
@@ -124,8 +138,16 @@ export async function grantCraftedPotion(actor, craftGame) {
     ? automateOutcomes(data, outcomes)
     : { applied: [], manual: outcomes.map((o) => o.label), effects: [] };
 
+  // El precio se fija a partir del coste de elaboración, NO se hereda del
+  // compendio de origen (ver potion-price.js para el porqué).
+  const price = applyCraftedPrice(data, craftGame);
+
   const description = data.system?.description?.value ?? "";
-  foundry.utils.setProperty(data, "system.description.value", description + craftingBlock(craftGame, automation));
+  foundry.utils.setProperty(
+    data,
+    "system.description.value",
+    description + craftingBlock(craftGame, automation, price)
+  );
   foundry.utils.setProperty(data, "system.quantity", craftGame.resultQuantity);
 
   // Rastro de dónde salió este objeto, por si el DM quiere auditarlo después.
@@ -138,6 +160,7 @@ export async function grantCraftedPotion(actor, craftGame) {
     drawbacks: craftGame.drawbacks.map((dw) => dw.label),
     automated: automation.applied,
     manual: automation.manual,
+    price: price?.value ?? null,
     sourceUuid: source.uuid,
     craftedAt: Date.now(),
   });
@@ -150,6 +173,7 @@ export async function grantCraftedPotion(actor, craftGame) {
       source: source.pack ?? null,
       automated: automation.applied,
       manual: automation.manual,
+      price: price?.value ?? null,
     };
   } catch (err) {
     console.error("Taberna de Apuestas | No se pudo crear la poción en la ficha:", err);

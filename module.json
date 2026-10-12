@@ -2,7 +2,7 @@
   "id": "taberna-apuestas",
   "title": "La Taberna de las Apuestas",
   "description": "Minijuegos de taberna para D&D 5e: apuesta oro contra otros jugadores o contra la IA (Perudo, Duelo de Dados, Pulsos) y elabora pociones con un desafío de habilidades de tres rondas. Integración opcional con Dice So Nice.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "compatibility": {
     "minimum": "13",
     "verified": "14.363",

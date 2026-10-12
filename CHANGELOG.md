@@ -4,6 +4,40 @@ Todas las versiones notables del módulo se documentan aquí.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el versionado sigue [SemVer](https://semver.org/lang/es/).
 
+## [1.2.0] — 2026-10-12
+
+### Corregido
+
+- **El precio de la poción elaborada ya no se hereda del compendio de origen.**
+  El módulo nunca escribía `system.price`, así que el objeto creado se quedaba
+  con el precio que trajera el compendio del que se clonaba. Como el coste de
+  elaborar sale de los ajustes de este módulo y el precio de venta salía de un
+  compendio que nadie controla, las dos puntas de la economía no se hablaban:
+  según el compendio, una poción fabricada por 1.250 gp podía revenderse por
+  quince mil. Fabricar para revender era dinero gratis.
+
+  Ahora el precio se calcula desde el coste de elaboración:
+
+      precio = coste de elaboración × calidad × multiplicador de reventa
+
+  con la calidad en ×0,5 para una poción débil, ×1 para una estándar y ×2,5
+  para una perfecta. Como los comerciantes suelen pagar la mitad del precio
+  marcado, el multiplicador por defecto de 2 hace que el jugador recupere el
+  coste multiplicado por la calidad: una débil se vende por la mitad de lo que
+  costó, una estándar por lo que costó, y solo una perfecta deja margen.
+
+  La regla funciona con cualquier compendio de origen, porque ya no depende de
+  lo que diga el objeto original.
+
+### Añadido
+
+- Ajuste **"Pociones: multiplicador del precio de la poción elaborada"** (2 por
+  defecto). Súbelo para que elaborar sea más rentable y bájalo para lo
+  contrario; 0 conserva el precio del compendio y restaura el comportamiento
+  anterior.
+- La descripción del objeto creado indica en qué está valorado y cuántas veces
+  el coste de elaboración representa esa cifra.
+
 ## [1.1.0] — 2026-08-30
 
 ### Añadido
