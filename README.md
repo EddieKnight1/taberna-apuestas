@@ -220,6 +220,18 @@ los números.
 
 ## Settings (Configurar ajustes → Módulos)
 
+Los ajustes están repartidos en **tres bloques**. En la lista general solo
+quedan los cuatro que comparten las dos mitades del módulo; el resto se edita
+desde dos ventanas propias, que son además el corte del futuro split en dos
+módulos independientes:
+
+- **Configurar La Taberna** — límite diario, apuestas mínima y máxima, rivales
+  y reglas de Pulsos.
+- **Configurar El Taller** — límite diario de elaboraciones, costes por rareza,
+  multiplicador de precio y automatización de los efectos.
+- **Elaboración: habilidades por ronda** y **Pociones: compendios de origen**
+  siguen teniendo su propia pantalla, porque no son simples campos.
+
 El GM puede ajustar estos interruptores desde el menú estándar de Foundry
 (no hace falta ninguna pantalla propia):
 
@@ -296,6 +308,28 @@ El GM puede ajustar estos interruptores desde el menú estándar de Foundry
   nombre ni el borde de los dados) — sobre todo útil si no tienes Dice So
   Nice instalado y el color por jugador no te aporta nada.
 
+## Requisitos
+
+| | Versión |
+|---|---|
+| Foundry VTT | **14** o superior |
+| Sistema dnd5e | **6.0.0** o superior |
+| [Midi-QOL](https://foundryvtt.com/packages/midi-qol) | **14.7.0** o superior — **requerido** |
+| [Dynamic Active Effects (DAE)](https://foundryvtt.com/packages/dae) | **14.6.4** o superior — **requerido** |
+| [Dice So Nice](https://foundryvtt.com/packages/dice-so-nice) | opcional, para animar las tiradas |
+
+Midi-QOL y DAE los necesita el **Taller de Elaboración**: resuelven las
+salvaciones, aplican el daño a los objetivos y ofrecen las pociones como
+reacción. Foundry no deja habilitar el módulo si no están instalados.
+
+Además se comprueba en el arranque que estén **activos** y por encima de la
+versión mínima, porque el manifiesto no cubre esos dos casos. Si algo falla, el
+GM recibe un aviso, el Taller desaparece del portal y de las macros, y **los
+juegos de apuestas siguen funcionando** — no dependen de nada.
+
+> Midi-QOL requiere a su vez **libwrapper** y **socketlib**. Foundry te los
+> ofrecerá al instalarlo.
+
 ## Instalación
 
 **Opción A — desde el manifiesto:**
@@ -310,16 +344,22 @@ https://github.com/EddieKnight1/taberna-apuestas/releases/latest/download/module
    de usuario de Foundry, en `Data/modules/`.
    (Ruta típica: `%localappdata%/FoundryVTT/Data/modules/` en Windows, o la
    que uses si tienes un servidor dedicado.)
-2. Abre tu mundo, ve a **Ajustes → Gestionar Módulos** y activa
+2. Instala **Midi-QOL** y **DAE** si no los tienes: sin ellos Foundry no deja
+   habilitar este módulo.
+3. Abre tu mundo, ve a **Ajustes → Gestionar Módulos** y activa
    **"La Taberna de las Apuestas"**.
-3. Importante: para Foundry v14 el sistema dnd5e estable (5.2.5) **no es
-   compatible**; necesitas la versión de pruebas 5.3.0 o superior
-   (`https://github.com/foundryvtt/dnd5e/releases/download/release-5.3.0/system.json`).
 
 ## Cómo se juega
 
-- Al cargar el mundo, el módulo crea automáticamente varias macros en tu
-  barra de acceso rápido (hotbar):
+- **Las macros las crea solo el GM**, una única copia compartida que los
+  jugadores ven y pueden ejecutar, dentro de una carpeta propia del módulo en
+  el directorio de Macros. Si vienes de una versión anterior, al entrar como GM
+  se limpian las duplicadas y las obsoletas y se te informa de lo que se ha
+  borrado; puedes repetir la limpieza con
+  `game.tabernaApuestas.cleanupMacros()`.
+- Las macros del portal se colocan en tu hotbar **una sola vez**: si las quitas,
+  no vuelven a aparecer.
+- Macros que se crean:
   - **"Taberna de Apuestas"** abre el portal con todos los juegos
     disponibles.
   - **"Taberna: <nombre del juego>"** (una por cada juego del registro,

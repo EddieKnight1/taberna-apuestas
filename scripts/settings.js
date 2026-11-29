@@ -3,8 +3,11 @@ import { DEFAULT_ROUND_SKILLS } from "./crafting-skills.js";
 import { CraftingSkillsMenu } from "./crafting-skills-menu.js";
 import { ItemSourcesMenu } from "./item-sources-menu.js";
 import { DEFAULT_ITEM_PACKS } from "./item-sources.js";
+import { SettingsSectionApp } from "./settings-section.js";
+import { craftingAvailable, missingSummary } from "./dependencies.js";
 
-export const MODULE_ID = "taberna-apuestas";
+export { MODULE_ID } from "./module-id.js";
+import { MODULE_ID } from "./module-id.js";
 
 /**
  * Registra los ajustes del módulo en el menú estándar de Foundry
@@ -17,7 +20,7 @@ export function registerSettings() {
     name: "Partidas máximas por jugador al día",
     hint: "Cuántas partidas (de cualquier juego de la Taberna, la que el jugador elija) puede iniciar o aceptar cada jugador por día. 0 = sin límite.",
     scope: "world",
-    config: true,
+    config: false,
     type: Number,
     default: 3,
     range: { min: 0, max: 50, step: 1 },
@@ -27,7 +30,7 @@ export function registerSettings() {
     name: "El GM no cuenta para el límite diario",
     hint: "Si está activado, el límite de partidas diarias no se aplica a usuarios con rol de Game Master.",
     scope: "world",
-    config: true,
+    config: false,
     type: Boolean,
     default: true,
   });
@@ -36,7 +39,7 @@ export function registerSettings() {
     name: "Apuesta mínima (gp)",
     hint: "Cantidad mínima que se puede apostar en cualquier juego de la Taberna.",
     scope: "world",
-    config: true,
+    config: false,
     type: Number,
     default: 1,
     range: { min: 0, max: 1000, step: 1 },
@@ -46,7 +49,7 @@ export function registerSettings() {
     name: "Apuesta máxima (gp)",
     hint: "Cantidad máxima que se puede apostar en cualquier juego de la Taberna. 0 = sin límite.",
     scope: "world",
-    config: true,
+    config: false,
     type: Number,
     default: 0,
     range: { min: 0, max: 100000, step: 1 },
@@ -56,7 +59,7 @@ export function registerSettings() {
     name: "Permitir jugar contra la IA",
     hint: "Interruptor general: si se desactiva, ningún juego ofrece la opción de jugar contra la IA, aunque el juego en concreto la admita.",
     scope: "world",
-    config: true,
+    config: false,
     type: Boolean,
     default: true,
   });
@@ -83,7 +86,7 @@ export function registerSettings() {
     name: "Los jugadores pueden retar a Gamemasters",
     hint: "Si está desactivado (por defecto), los jugadores no ven a los usuarios con rol de Gamemaster en la lista de rivales a los que retar. El GM sí puede retar a cualquiera, esté esto activado o no.",
     scope: "world",
-    config: true,
+    config: false,
     type: Boolean,
     default: false,
   });
@@ -110,7 +113,7 @@ export function registerSettings() {
     name: "Pulsos: característica a usar",
     hint: "'Siempre Atletismo' es la regla clásica de pulsos. 'Característica más alta' mira la Fuerza, Destreza, Inteligencia, Sabiduría y Carisma del personaje (la Constitución no cuenta aquí: esa es el aguante) y usa la habilidad asociada a la más alta, según los 5 ajustes de más abajo.",
     scope: "world",
-    config: true,
+    config: false,
     type: String,
     default: "athletics",
     choices: {
@@ -131,7 +134,7 @@ export function registerSettings() {
       name: `Pulsos: habilidad asociada a ${label}`,
       hint: `Solo se usa si "Pulsos: característica a usar" está en modo "Característica más alta". Qué habilidad tira un jugador cuando ${label} es su característica más alta.`,
       scope: "world",
-      config: true,
+      config: false,
       type: String,
       default: def,
       choices: SKILLS_ES,
@@ -144,7 +147,7 @@ export function registerSettings() {
     name: "Pociones: elaboraciones por jugador al día",
     hint: "Cuántas pociones puede intentar elaborar cada jugador por día. Lleva su propia cuenta, separada del límite de partidas de apuestas: elaborar no gasta las partidas de Perudo del día. 0 = sin límite.",
     scope: "world",
-    config: true,
+    config: false,
     type: Number,
     default: 1,
     range: { min: 0, max: 20, step: 1 },
@@ -161,7 +164,7 @@ export function registerSettings() {
       name: `Pociones: coste de elaborar una ${label} (gp)`,
       hint: `Lo que cuesta intentar elaborar una poción ${label}, ingredientes incluidos. Se cobra al empezar y no se devuelve aunque la elaboración fracase. Por defecto ${def} gp, un 25% del precio de referencia en tienda (${shop} gp).`,
       scope: "world",
-      config: true,
+      config: false,
       type: Number,
       default: def,
       range: { min: 0, max: 20000, step: 1 },
@@ -192,7 +195,7 @@ export function registerSettings() {
     name: "Pociones: buscar también en el resto de compendios",
     hint: "Si la poción no aparece en ninguno de los compendios configurados, buscarla en cualquier otro compendio de objetos disponible antes de darse por vencido. Útil como red de seguridad, pero puede clonar una versión del objeto que no esperabas.",
     scope: "world",
-    config: true,
+    config: false,
     type: Boolean,
     default: true,
   });
@@ -201,7 +204,7 @@ export function registerSettings() {
     name: "Pociones: multiplicador del precio de la poción elaborada",
     hint: "El precio del objeto creado se calcula como coste de elaboración × calidad (×0,5 débil, ×1 estándar, ×2,5 perfecta) × este multiplicador, en vez de heredar el precio del compendio de origen. Como los comerciantes suelen pagar la mitad del precio marcado, el valor 2 hace que el jugador recupere el coste multiplicado por la calidad. Súbelo para que elaborar sea más rentable, bájalo para lo contrario. 0 = no tocar el precio y conservar el del compendio.",
     scope: "world",
-    config: true,
+    config: false,
     type: Number,
     default: 2,
     range: { min: 0, max: 10, step: 0.5 },
@@ -211,7 +214,7 @@ export function registerSettings() {
     name: "Pociones: aplicar los efectos automáticamente",
     hint: "Intenta que la poción elaborada HAGA lo que dicen las tablas al consumirla (coste de activación, dados de curación o daño, duración, puntos de golpe temporales, condiciones) en vez de dejarlo solo escrito en la descripción. Lo que no se pueda automatizar queda marcado como 'aplícalo a mano'. Desactívalo si prefieres controlar tú todos los efectos.",
     scope: "world",
-    config: true,
+    config: false,
     type: Boolean,
     default: true,
   });
@@ -220,7 +223,7 @@ export function registerSettings() {
     name: "Pociones: aplicar el daño de los percances",
     hint: "Si un percance hace estallar el preparado, restar el daño directamente de los puntos de golpe del personaje. Si se desactiva, el daño se anuncia pero lo aplica el DM.",
     scope: "world",
-    config: true,
+    config: false,
     type: Boolean,
     default: true,
   });
@@ -248,6 +251,78 @@ export function registerSettings() {
       default: defaults.join(","),
     });
   });
+
+  /* ---------------- Los dos bloques ---------------- */
+  // Todo lo de arriba se registró con config:false salvo los cuatro ajustes
+  // comunes, que son los únicos que se quedan sueltos en la pestaña general.
+  // Cada mitad del módulo se edita desde su propia ventana, que además es el
+  // corte exacto del futuro split en dos módulos.
+
+  registerMenuSafely("wagerSettingsMenu", {
+    name: "La Taberna: juegos de apuestas",
+    label: "Configurar La Taberna",
+    hint: "Límite diario, apuestas mínima y máxima, rivales y reglas de Pulsos.",
+    icon: "fa-solid fa-dice",
+    type: WagerSettingsMenu,
+    restricted: true,
+  });
+
+  registerMenuSafely("craftingSettingsMenu", {
+    name: "El Taller: elaboración de pociones",
+    label: "Configurar El Taller",
+    hint: "Límite diario de elaboraciones, costes por rareza y automatización de los efectos.",
+    icon: "fa-solid fa-flask",
+    type: CraftingSettingsMenu,
+    restricted: true,
+  });
+}
+
+/** Bloque de ajustes de los juegos de apuestas. */
+export class WagerSettingsMenu extends SettingsSectionApp {
+  static DEFAULT_OPTIONS = { id: "taberna-settings-wager" };
+  static SECTION_TITLE = "La Taberna: juegos de apuestas";
+  static SECTION_INTRO =
+    "Ajustes de Perudo, Duelo de Dados y Pulsos. No afectan al Taller de Elaboración.";
+  static SECTION_KEYS = [
+    "dailyGameLimit",
+    "gmExemptFromDailyLimit",
+    "minWagerGp",
+    "maxWagerGp",
+    "allowAIOpponent",
+    "allowChallengingGM",
+    "pulsosSkillMode",
+    "pulsosSkillForStr",
+    "pulsosSkillForDex",
+    "pulsosSkillForInt",
+    "pulsosSkillForWis",
+    "pulsosSkillForCha",
+  ];
+}
+
+/** Bloque de ajustes del Taller de Elaboración. */
+export class CraftingSettingsMenu extends SettingsSectionApp {
+  static DEFAULT_OPTIONS = { id: "taberna-settings-crafting" };
+  static SECTION_TITLE = "El Taller: elaboración de pociones";
+  static SECTION_KEYS = [
+    "dailyCraftLimit",
+    "potionCostCommon",
+    "potionCostUncommon",
+    "potionCostRare",
+    "potionCostVeryRare",
+    "craftedResaleFactor",
+    "searchAllItemPacks",
+    "automatePotionEffects",
+    "applyMishapDamage",
+  ];
+
+  static get SECTION_INTRO() {
+    const base =
+      "Las habilidades de cada ronda y los compendios de origen tienen su propia " +
+      "pantalla en la lista de ajustes del módulo.";
+    return craftingAvailable()
+      ? base
+      : `El Taller está desactivado ahora mismo: ${missingSummary()}. Estos ajustes se guardan igual. ${base}`;
+  }
 }
 
 /**

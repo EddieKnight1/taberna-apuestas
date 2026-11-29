@@ -10,6 +10,7 @@ import { getAbilityScore, getSaveBonus } from "./dnd5e-actor.js";
 import { resolvePulsosSkill } from "./pulsos-skill.js";
 import { craftingSkillBonuses } from "./crafting-skills.js";
 import { potionChoices } from "./potions-catalog.js";
+import { craftingAvailable } from "./dependencies.js";
 
 // Añade aquí cada nuevo minijuego para que aparezca automáticamente en el
 // portal, reciba su propia macro directa, y el controlador sepa cómo
@@ -107,6 +108,14 @@ export function gameKind(def) {
   return def.kind ?? "wager";
 }
 
+/**
+ * Juegos de un portal. Los de elaboración desaparecen por completo si faltan
+ * Midi-QOL o DAE: así no salen en el portal, no se les crea macro y no se
+ * puede empezar una partida que luego no iba a poder aplicar sus efectos. Los
+ * juegos de apuestas no dependen de nada y siguen disponibles.
+ */
 export function gamesOfKind(kind) {
-  return GAMES.filter((g) => gameKind(g) === kind);
+  const all = GAMES.filter((g) => gameKind(g) === kind);
+  if (kind === "crafting" && !craftingAvailable()) return [];
+  return all;
 }

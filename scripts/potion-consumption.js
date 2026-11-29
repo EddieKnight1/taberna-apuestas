@@ -58,20 +58,40 @@ export function registerConsumptionHooks() {
  * conocidas de más nueva a más antigua.
  */
 function itemFromChatMessage(message) {
-  if (!message?.flags?.dnd5e) return null;
+  if (!message) return null;
 
+  // Vía recomendada en dnd5e 6 y disponible desde dnd5e 5: sirve para
+  // cualquiera de las dos, así que se prueba primero y sin condiciones.
+  //
+  // OJO: aquí había un `if (!message?.flags?.dnd5e) return null;` que mataba
+  // la función antes de llegar a esta línea. dnd5e 6 migró los datos de la
+  // tarjeta (flags.dnd5e.item.{id,type,uuid} → system.item.{id,type,uuid}), así
+  // que en dnd5e 6 ese flag puede no existir y la red de seguridad no saltaba
+  // nunca.
   if (typeof message.getAssociatedItem === "function") {
-    const item = message.getAssociatedItem();
-    if (item?.documentName === "Item") return item;
+    try {
+      const item = message.getAssociatedItem();
+      if (item?.documentName === "Item") return item;
+    } catch (err) {
+      console.warn("Taberna de Apuestas | getAssociatedItem falló:", err);
+    }
   }
 
-  const uuid = message.flags.dnd5e.use?.itemUuid ?? message.flags.dnd5e.item?.uuid;
+  // dnd5e 6: los datos viven en el modelo de datos del mensaje.
+  // dnd5e 5 y anteriores: en las flags.
+  const uuid =
+    message.system?.item?.uuid ??
+    message.flags?.dnd5e?.use?.itemUuid ??
+    message.flags?.dnd5e?.item?.uuid;
   if (uuid) {
     const item = fromUuidSync(uuid);
     if (item?.documentName === "Item") return item;
   }
 
-  const itemId = message.flags.dnd5e.use?.itemId ?? message.flags.dnd5e.item?.id;
+  const itemId =
+    message.system?.item?.id ??
+    message.flags?.dnd5e?.use?.itemId ??
+    message.flags?.dnd5e?.item?.id;
   if (itemId) {
     const actor = ChatMessage.getSpeakerActor?.(message.speaker);
     const item = actor?.items?.get(itemId);

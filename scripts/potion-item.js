@@ -80,14 +80,24 @@ function craftingBlock(game_, automation, price) {
       ? ` <em class="taberna-manual">(aplícalo a mano)</em>`
       : "";
 
+  // La automatización puede haber reescrito el texto (y la etiqueta) de un
+  // resultado al saber qué pudo aplicar de verdad sobre este objeto concreto.
+  const shown = (e) => ({ label: e.appliedLabel ?? e.label, text: e.appliedText ?? e.text });
+
   if (game_.effects.length) {
     rows.push("<p><strong>Efectos adicionales</strong></p><ul>");
-    for (const e of game_.effects) rows.push(`<li><strong>${e.label}:</strong> ${e.text}${mark(e)}</li>`);
+    for (const e of game_.effects) {
+      const v = shown(e);
+      rows.push(`<li><strong>${v.label}:</strong> ${v.text}${mark(e)}</li>`);
+    }
     rows.push("</ul>");
   }
   if (game_.drawbacks.length) {
     rows.push("<p><strong>Inconvenientes</strong></p><ul>");
-    for (const dw of game_.drawbacks) rows.push(`<li><strong>${dw.label}:</strong> ${dw.text}${mark(dw)}</li>`);
+    for (const dw of game_.drawbacks) {
+      const v = shown(dw);
+      rows.push(`<li><strong>${v.label}:</strong> ${v.text}${mark(dw)}</li>`);
+    }
     rows.push("</ul>");
   }
   if (game_.mishaps.length) {

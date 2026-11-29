@@ -1,11 +1,11 @@
 {
   "id": "taberna-apuestas",
   "title": "La Taberna de las Apuestas",
-  "description": "Minijuegos de taberna para D&D 5e: apuesta oro contra otros jugadores o contra la IA (Perudo, Duelo de Dados, Pulsos) y elabora pociones con un desafío de habilidades de tres rondas. Integración opcional con Dice So Nice.",
-  "version": "1.2.0",
+  "description": "Minijuegos de taberna para D&D 5e: apuesta oro contra otros jugadores o contra la IA (Perudo, Duelo de Dados, Pulsos) y elabora pociones con un desafío de habilidades de tres rondas, con los efectos automatizados sobre la ficha. Requiere Midi-QOL y DAE.",
+  "version": "1.2.1",
   "compatibility": {
-    "minimum": "13",
-    "verified": "14.363",
+    "minimum": "14",
+    "verified": "14.371",
     "maximum": "14"
   },
   "relationships": {
@@ -14,9 +14,29 @@
         "id": "dnd5e",
         "type": "system",
         "compatibility": {
-          "minimum": "4.0",
-          "verified": "5.3.0"
+          "minimum": "6.0.0",
+          "verified": "6.1.2"
         }
+      }
+    ],
+    "requires": [
+      {
+        "id": "midi-qol",
+        "type": "module",
+        "compatibility": {
+          "minimum": "14.7.0",
+          "verified": "14.7.1"
+        },
+        "reason": "El Taller de Elaboración lo usa para resolver salvaciones, aplicar daño a los objetivos y ofrecer las pociones como reacción."
+      },
+      {
+        "id": "dae",
+        "type": "module",
+        "compatibility": {
+          "minimum": "14.6.4",
+          "verified": "14.6.10"
+        },
+        "reason": "Dynamic Active Effects amplía lo que pueden cambiar los efectos que aplican las pociones elaboradas."
       }
     ],
     "recommends": [

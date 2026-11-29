@@ -12,6 +12,9 @@
  *   - highRarity (opcional): variante para pociones raras y muy raras.
  *     Duplicar una poción de 1.000 gp por un coste de 250 rompería la
  *     economía, así que en rarezas altas "Dosis doble" pasa a ser una mejora.
+ *   - noDrink (opcional): variante para lo que no se bebe (el Aceite de
+ *     resbalar). Sin esto, el Aceite recibía "Beberla cuesta una acción
+ *     adicional", que es falso: aplicarlo lleva 10 minutos.
  *   - noDice (opcional): variante para pociones que NO tienen dados que
  *     modificar. El Elixir de salud y la Poción de vitalidad no curan con
  *     dados, así que "un dado más de curación" no significaba nada en ellas.
@@ -29,6 +32,10 @@ const FLAWED = {
   label: "Defectuosa",
   text: "Los residuos del preparado siguen ahí: al tomarla quedas Envenenado durante 1 minuto.",
   auto: { type: "status", statuses: ["poisoned"], seconds: 60 },
+  noDrink: {
+    text: "Los residuos del preparado siguen ahí: al aplicarlo quedas Envenenado durante 1 minuto.",
+    auto: { type: "status", statuses: ["poisoned"], seconds: 60 },
+  },
 };
 
 export const EFFECTS = {
@@ -51,6 +58,7 @@ export const EFFECTS = {
       label: "De trago rápido",
       text: "Beberla cuesta una acción adicional en lugar de una acción.",
       auto: { type: "bonusActivation" },
+      noDrink: { label: "De aplicación rápida", text: "Aplicarlo lleva la mitad de tiempo de lo normal." },
     },
     {
       label: "Vigorizante",
@@ -70,7 +78,8 @@ export const EFFECTS = {
 
   MEJ: [
     { label: "Persistente", text: "La duración del efecto se duplica.", auto: { type: "durationScale", factor: 2 } },
-    { label: "De trago rápido", text: "Beberla cuesta una acción adicional en lugar de una acción.", auto: { type: "bonusActivation" } },
+    { label: "De trago rápido", text: "Beberla cuesta una acción adicional en lugar de una acción.", auto: { type: "bonusActivation" },
+      noDrink: { label: "De aplicación rápida", text: "Aplicarlo lleva la mitad de tiempo de lo normal." } },
     {
       label: "Vigorizante",
       text: "Además otorga {tempHp} puntos de golpe temporales mientras dure el efecto.",
@@ -86,7 +95,8 @@ export const EFFECTS = {
 
   RES: [
     { label: "Persistente", text: "La duración del efecto se duplica.", auto: { type: "durationScale", factor: 2 } },
-    { label: "De trago rápido", text: "Beberla cuesta una acción adicional en lugar de una acción.", auto: { type: "bonusActivation" } },
+    { label: "De trago rápido", text: "Beberla cuesta una acción adicional en lugar de una acción.", auto: { type: "bonusActivation" },
+      noDrink: { label: "De aplicación rápida", text: "Aplicarlo lleva la mitad de tiempo de lo normal." } },
     { label: "Amplia", text: "Cubre además un segundo tipo de daño, a elección del DM." },
     {
       label: "Acorazada",
@@ -101,7 +111,8 @@ export const EFFECTS = {
 
   UTL: [
     { label: "Persistente", text: "La duración del efecto se duplica.", auto: { type: "durationScale", factor: 2 } },
-    { label: "De trago rápido", text: "Beberla cuesta una acción adicional en lugar de una acción.", auto: { type: "bonusActivation" } },
+    { label: "De trago rápido", text: "Beberla cuesta una acción adicional en lugar de una acción.", auto: { type: "bonusActivation" },
+      noDrink: { label: "De aplicación rápida", text: "Aplicarlo lleva la mitad de tiempo de lo normal." } },
     { label: "Afinada", text: "Ventaja en la primera prueba relacionada con el efecto de la poción." },
     { label: "Discreta", text: "El efecto no produce brillo, olor ni sonido que puedan delatarte." },
     DOUBLE_DOSE({
@@ -113,7 +124,8 @@ export const EFFECTS = {
 
   OFE: [
     { label: "Concentrada", text: "Añade un dado más al daño.", auto: { type: "damageDice", delta: 1 } },
-    { label: "De uso rápido", text: "Usarla cuesta una acción adicional en lugar de una acción.", auto: { type: "bonusActivation" } },
+    { label: "De uso rápido", text: "Usarla cuesta una acción adicional en lugar de una acción.", auto: { type: "bonusActivation" },
+      noDrink: { label: "De aplicación rápida", text: "Aplicarlo lleva la mitad de tiempo de lo normal." } },
     { label: "Expansiva", text: "El alcance o el área del efecto se duplica." },
     { label: "Corrosiva", text: "Los objetivos tienen desventaja en la tirada de salvación." },
     DOUBLE_DOSE(null), // en ofensiva no hay rarezas altas: siempre son dos dosis
@@ -232,6 +244,7 @@ export function resolveEntry(entry, potion) {
 
   if (entry.highRarity && HIGH_RARITIES.includes(potion.rarity)) chosen = applyVariant(entry, entry.highRarity);
   if (chosen.noDice && potion.hasDice === false) chosen = applyVariant(chosen, chosen.noDice);
+  if (chosen.noDrink && potion.noDrink === true) chosen = applyVariant(chosen, chosen.noDrink);
 
   return {
     label: chosen.label ?? entry.label,

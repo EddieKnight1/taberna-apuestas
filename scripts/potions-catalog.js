@@ -15,6 +15,11 @@
  * del tipo "un dado más de curación" no significan nada y se sustituyen por su
  * variante alternativa (ver resolveEntry en potion-tables.js).
  *
+ * `noDrink: true` marca lo que no se bebe: el Aceite de resbalar se aplica
+ * durante 10 minutos o se vierte en el suelo. En él, los resultados de tabla
+ * que hablan de "beberla" no tienen sentido y se sustituyen por su variante
+ * (ver resolveEntry en potion-tables.js).
+ *
  * `damageType` solo lo usan las pociones que tienen un tipo de daño asociado:
  * es el tipo que usa el percance "Explosión". Si es null, el percance hace
  * daño contundente.
@@ -62,7 +67,7 @@ export const POTIONS = [
   {
     id: "elixir-health", name: "Elixir de salud", rarity: "rare", category: "CUR",
     srdNames: ["Elixir of Health", "Elixir de salud"],
-    blurb: "Cura enfermedades y varias condiciones.",
+    blurb: "Cura todas las enfermedades mágicas y termina las condiciones Cegado, Ensordecido, Paralizado y Envenenado.",
     hasDice: false,
   },
   {
@@ -73,7 +78,7 @@ export const POTIONS = [
   {
     id: "vitality", name: "Poción de vitalidad", rarity: "veryRare", category: "CUR",
     srdNames: ["Potion of Vitality", "Poción de vitalidad"],
-    blurb: "Elimina el agotamiento y restaura los puntos de golpe al máximo.",
+    blurb: "Elimina tus niveles de agotamiento y la condición Envenenado. Durante 24 horas, cada Dado de Golpe que gastes recupera su máximo.",
     hasDice: false,
   },
 
@@ -135,7 +140,8 @@ export const POTIONS = [
   {
     id: "oil-slipperiness", name: "Aceite de resbalar", rarity: "uncommon", category: "UTL",
     srdNames: ["Oil of Slipperiness", "Aceite de resbalamiento"],
-    blurb: "Como libertad de movimiento, o como grasa si se vierte.",
+    blurb: "Aplicarlo lleva 10 minutos y da libertad de movimiento 8 horas; vertido en el suelo, hace de grasa.",
+    noDrink: true,
   },
   {
     id: "mind-reading", name: "Poción de leer la mente", rarity: "rare", category: "UTL",

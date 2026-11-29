@@ -53,14 +53,54 @@ function firstActivity(itemData, predicate) {
 /*  Parches sobre el objeto                                            */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Tipo de activación de reacción que conviene usar.
+ *
+ * Midi-QOL añade tipos propios al CONFIG de dnd5e para distinguir el
+ * disparador: uno que salta al ser impactado y otro que salta al recibir daño.
+ * Para una poción el bueno es el de recibir daño, que es el momento en que uno
+ * se la bebe. El nombre de esos tipos se lee del CONFIG en tiempo de ejecución
+ * y nunca se quema en el código: cambian entre versiones de Midi, y un nombre
+ * inventado dejaría la poción con una activación que dnd5e no entiende.
+ */
+function reactionActivationType() {
+  const types = CONFIG?.DND5E?.activityActivationTypes ?? CONFIG?.DND5E?.abilityActivationTypes ?? {};
+  for (const candidate of ["reactiondamage", "reactionDamage", "reactiontaken"]) {
+    if (candidate in types) return candidate;
+  }
+  return "reaction";
+}
+
 const PATCHERS = {
-  /** Beberla pasa a costar una acción adicional. */
-  bonusActivation(itemData) {
+  /**
+   * Acelera el uso de la poción un escalón.
+   *
+   * En reglas de 2024 beber una poción YA es una acción adicional (regla
+   * general de la categoría en el SRD 5.2.1), así que convertir acción en
+   * acción adicional no hacía nada y el resultado se anunciaba como "aplícalo
+   * a mano". Ahora: si cuesta una acción, baja a acción adicional; si ya es
+   * acción adicional, sube a reacción, que sí es una mejora real.
+   */
+  bonusActivation(itemData, _auto, outcome) {
     let changed = false;
+    let toReaction = false;
+
     for (const { value } of activitiesOf(itemData)) {
-      if (!value.activation || value.activation.type !== "action") continue;
-      value.activation.type = "bonus";
-      changed = true;
+      const type = value.activation?.type;
+      if (type === "action") {
+        value.activation.type = "bonus";
+        changed = true;
+      } else if (type === "bonus") {
+        value.activation.type = reactionActivationType();
+        changed = true;
+        toReaction = true;
+      }
+    }
+
+    if (toReaction && outcome) {
+      outcome.appliedText =
+        "Ya se bebía en un instante, así que la elaboración va más allá: puedes beberla como una reacción.";
+      outcome.appliedLabel = "De reflejo";
     }
     return changed;
   },
@@ -284,7 +324,7 @@ export function automateOutcomes(itemData, outcomes) {
 
     try {
       if (PATCHERS[auto.type]) {
-        if (PATCHERS[auto.type](itemData, auto)) applied.push(outcome.label);
+        if (PATCHERS[auto.type](itemData, auto, outcome)) applied.push(outcome.label);
         else manual.push(outcome.label);
         continue;
       }

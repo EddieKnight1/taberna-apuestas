@@ -1,8 +1,9 @@
 import { TabernaController } from "./apps.js";
-import { gamesOfKind } from "./games-registry.js";
 import { registerSettings } from "./settings.js";
 import { PLAYER_COLORS } from "./player-colors.js";
 import { registerConsumptionHooks } from "./potion-consumption.js";
+import { syncMacros, seedHotbar, cleanupMacros } from "./macros.js";
+import { reportMissingDependencies, craftingAvailable } from "./dependencies.js";
 
 Hooks.once("init", () => {
   // ORDEN IMPORTANTE: el controlador se crea PRIMERO y fuera de cualquier
@@ -11,6 +12,9 @@ Hooks.once("init", () => {
   // existir y TODAS las macros dejaban de hacer nada, sin ningún mensaje.
   // Un fallo en una parte no puede tumbar el módulo entero.
   game.tabernaApuestas = new TabernaController();
+
+  // Limpieza de macros a mano desde la consola, por si hay que repetirla.
+  game.tabernaApuestas.cleanupMacros = cleanupMacros;
 
   guard("registrar los ajustes", registerSettings);
   // Los efectos de las pociones elaboradas los aplica el módulo al consumirlas,
@@ -55,63 +59,26 @@ Hooks.once("diceSoNiceReady", (dice3d) => {
 
 Hooks.once("ready", async () => {
   guard("iniciar el controlador", () => game.tabernaApuestas.init());
+
+  // El Taller necesita Midi-QOL y DAE. Si faltan, se avisa y el Taller queda
+  // fuera del portal y de las macros; la Taberna de apuestas sigue entera.
+  guard("comprobar las dependencias", reportMissingDependencies);
+
+  // Las macros las crea y ordena SOLO el GM (ver macros.js). El hotbar se
+  // siembra una vez por usuario.
   try {
-    await ensureAllMacros();
+    await syncMacros();
+    await seedHotbar();
   } catch (err) {
-    console.error("Taberna de Apuestas | Error al crear las macros:", err);
+    console.error("Taberna de Apuestas | Error al sincronizar las macros:", err);
   }
+
   const version = game.modules.get("taberna-apuestas")?.version ?? "?";
   console.log(
     `Taberna de Apuestas | v${version} lista. ` +
       "game.tabernaApuestas.openCasino() para las apuestas, " +
-      "game.tabernaApuestas.openWorkshop() para el taller, " +
-      "game.tabernaApuestas.diagnose() si algo no responde."
+      (craftingAvailable() ? "game.tabernaApuestas.openWorkshop() para el taller, " : "") +
+      "game.tabernaApuestas.diagnose() si algo no responde, " +
+      "game.tabernaApuestas.cleanupMacros() para reordenar las macros."
   );
 });
-
-/**
- * Crea (una sola vez, por usuario) una macro para el portal completo y una
- * macro por cada juego del registro, dejándolas en la primera casilla libre
- * del hotbar. Si en el futuro se añade un juego nuevo a games-registry.js,
- * a este usuario se le creará su macro correspondiente la próxima vez que
- * cargue el mundo (no duplica las que ya existen).
- *
- * Nota: en Foundry v13+ el chat valida los comandos "/algo" contra una lista
- * interna antes de disparar cualquier hook, así que un comando de chat propio
- * como "/taberna" no es fiable; por eso usamos macros en su lugar.
- */
-async function ensureAllMacros() {
-  await ensureMacro("Taberna de Apuestas", "game.tabernaApuestas.openCasino();");
-  for (const g of gamesOfKind("wager")) {
-    await ensureMacro(`Taberna: ${g.label}`, `game.tabernaApuestas.openCasino({ onlyGameId: "${g.id}" });`);
-  }
-
-  const crafting = gamesOfKind("crafting");
-  if (crafting.length) {
-    await ensureMacro("Taller de Elaboración", "game.tabernaApuestas.openWorkshop();");
-    for (const g of crafting) {
-      await ensureMacro(`Taller: ${g.label}`, `game.tabernaApuestas.openWorkshop({ onlyGameId: "${g.id}" });`);
-    }
-  }
-}
-
-async function ensureMacro(name, command) {
-  let macro = game.macros.find((m) => m.name === name && m.author?.id === game.user.id);
-  if (!macro) {
-    macro = await Macro.create({
-      name,
-      type: "script",
-      img: name.startsWith("Taller") ? "icons/svg/lightning.svg" : "icons/svg/dice-target.svg",
-      scope: "global",
-      command,
-    });
-  }
-  await assignToFirstFreeHotbarSlot(macro);
-}
-
-async function assignToFirstFreeHotbarSlot(macro) {
-  const hotbar = game.user.hotbar ?? {};
-  if (Object.values(hotbar).includes(macro.id)) return;
-  const freeSlot = Array.from({ length: 50 }, (_, i) => i + 1).find((slot) => !hotbar[slot]);
-  if (freeSlot) await game.user.assignHotbarMacro(macro, freeSlot);
-}

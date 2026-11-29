@@ -10,6 +10,7 @@ import { RARITIES, getPotion } from "./potions-catalog.js";
 import { getRoundSkills } from "./crafting-skills.js";
 import { grantCraftedPotion } from "./potion-item.js";
 import { applyEffectsToActor } from "./potion-consumption.js";
+import { craftingAvailable, missingSummary } from "./dependencies.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const SOCKET_NAME = "module.taberna-apuestas";
@@ -202,6 +203,12 @@ export class TabernaController {
 
   /** El Taller: los juegos de elaboración. */
   openWorkshop(options = {}) {
+    if (!craftingAvailable()) {
+      ui.notifications.error(
+        `El Taller de Elaboración necesita ${missingSummary()}. Pídele al GM que lo resuelva.`
+      );
+      return null;
+    }
     return this._openPortal({ ...options, kind: "crafting" });
   }
 
@@ -296,6 +303,11 @@ export class TabernaController {
    * del juego (ver _settleSolo).
    */
   async startSoloGame({ actor, gameType, options = {} }) {
+    if (!craftingAvailable()) {
+      return ui.notifications.error(
+        `El Taller de Elaboración necesita ${missingSummary()}. Pídele al GM que lo resuelva.`
+      );
+    }
     const def = getGameDef(gameType);
     if (!def) return ui.notifications.warn(`El juego "${gameType}" no está registrado.`);
     if (def.solo !== true) return ui.notifications.warn(`${def.label} no es un juego en solitario.`);

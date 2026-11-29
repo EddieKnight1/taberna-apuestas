@@ -421,3 +421,64 @@
   opacity: 0.7;
   font-size: 0.9em;
 }
+
+/* ---------------- Ventanas de sección de ajustes ---------------- */
+
+.taberna-settings-section {
+  padding: 8px;
+  font-size: 14px;
+}
+
+.taberna-settings-section .section-intro {
+  margin: 0 0 10px 0;
+}
+
+.taberna-settings-section .hint {
+  opacity: 0.7;
+  font-style: italic;
+}
+
+.taberna-settings-section .setting-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 10px;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(122, 92, 62, 0.25);
+}
+
+.taberna-settings-section .setting-row > label {
+  font-weight: bold;
+}
+
+.taberna-settings-section .setting-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: end;
+}
+
+.taberna-settings-section .setting-control input[type="number"],
+.taberna-settings-section .setting-control select,
+.taberna-settings-section .setting-control input[type="text"] {
+  min-width: 180px;
+}
+
+.taberna-settings-section .range-echo {
+  min-width: 3em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.taberna-settings-section .setting-hint {
+  grid-column: 1 / -1;
+  margin: 2px 0 0 0;
+  font-size: 12px;
+}
+
+.taberna-settings-section .menu-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 10px;
+}

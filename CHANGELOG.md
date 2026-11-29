@@ -4,6 +4,62 @@ Todas las versiones notables del módulo se documentan aquí.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el versionado sigue [SemVer](https://semver.org/lang/es/).
 
+## [1.2.1] — 2026-11-29
+
+### Cambiado
+
+- **Midi-QOL y DAE pasan a ser dependencias obligatorias.** El Taller de
+  Elaboración los necesita para resolver salvaciones, aplicar daño a los
+  objetivos y ofrecer las pociones como reacción. Foundry no deja habilitar el
+  módulo si no están instalados, y además se comprueba en el arranque que estén
+  **activos** y por encima de la versión mínima (Midi-QOL 14.7.0, DAE 14.6.4),
+  dos casos que el manifiesto no cubre. Si falla, el Taller desaparece del
+  portal y de las macros con un aviso al GM, y los juegos de apuestas siguen
+  funcionando enteros.
+- **Compatibilidad actualizada:** Foundry 14 como mínimo y dnd5e 6.0.0 o
+  superior (verificado en Foundry 14.371 y dnd5e 6.1.2). dnd5e 6 solo funciona
+  en Foundry 14.
+- **Los ajustes quedan en tres bloques,** preparando el futuro split del módulo
+  en dos. En la pestaña general solo se quedan los cuatro ajustes que comparten
+  las dos mitades (Dice So Nice, color de dados y los dos de anuncio en el
+  chat). El resto se edita desde dos ventanas propias: *Configurar La Taberna* y
+  *Configurar El Taller*.
+- **"De trago rápido" ya no es un resultado muerto.** En reglas de 2024 beber
+  una poción ya es una acción adicional, así que convertir acción en acción
+  adicional no hacía nada y el resultado se anunciaba como "aplícalo a mano".
+  Ahora, si la poción ya se bebe como acción adicional, el resultado la sube a
+  **reacción**, que sí es una mejora real. El tipo de activación de reacción se
+  lee del `CONFIG` de dnd5e en tiempo de ejecución, para usar el de Midi-QOL
+  cuando esté y caer en el de dnd5e cuando no.
+
+### Corregido
+
+- **Macros duplicadas.** La comprobación de "¿ya existe?" buscaba solo entre las
+  macros creadas por el propio usuario, así que cada jugador que cargaba el
+  mundo se creaba su juego completo: con un GM y cuatro jugadores salían treinta
+  macros. Ahora las crea **solo el GM**, una única copia compartida con la
+  propiedad fijada para que los jugadores las vean y las ejecuten.
+- **Macros huérfanas al renombrar un juego.** El nombre llevaba dentro la
+  etiqueta del juego y la búsqueda era por nombre, así que cada cambio de
+  etiqueta dejaba una macro vieja suelta. Ahora cada macro lleva un flag con su
+  identidad y renombrar un juego **renombra** su macro.
+- **Las macros se organizan** en una carpeta propia del módulo en vez de quedar
+  sueltas en la raíz, y se limpian las obsoletas y las duplicadas, informando de
+  lo que se borra. La limpieza se puede repetir a mano con
+  `game.tabernaApuestas.cleanupMacros()`.
+- Ya no se crea una macro por juego cuando el portal solo tiene uno: el par
+  "Taller de Elaboración" / "Taller: Elaboración de Pociones" era redundante.
+- **El hotbar se siembra una sola vez.** Antes se rellenaba en cada carga, así
+  que una macro quitada a propósito volvía a aparecer en la siguiente sesión.
+- **La red de seguridad del consumo no saltaba en dnd5e 6.** `itemFromChatMessage`
+  empezaba comprobando `flags.dnd5e`, y dnd5e 6 migró esos datos a
+  `system.item`. Ahora se usa `getAssociatedItem()` primero y se leen las dos
+  ubicaciones.
+- **El Aceite de resbalar recibía resultados que hablan de beberlo.** No se
+  bebe: aplicarlo lleva 10 minutos. Tiene su propia variante de esos resultados.
+- Blurbs de la **Poción de vitalidad** y el **Elixir de salud** corregidos con
+  el texto oficial del SRD 5.2.1.
+
 ## [1.2.0] — 2026-10-12
 
 ### Corregido
