@@ -1,4 +1,4 @@
-import { gamesOfKind } from "./games-registry.js";
+import { wagerGames } from "./games-registry.js";
 import { MODULE_ID } from "./module-id.js";
 
 const FOLDER_NAME = "La Taberna de las Apuestas";
@@ -28,6 +28,12 @@ const HOTBAR_DONE_FLAG = "hotbarSeeded";
  *
  * 4. El hotbar se rellenaba en cada carga, así que si el usuario quitaba una
  *    macro a propósito, volvía a aparecerle. Ahora se siembra una sola vez.
+ *
+ * 5. (1.3.0) El Taller de Elaboración se fue a su propio módulo. Sus macros
+ *    antiguas ("Taller de Elaboración", con `openWorkshop`) ya no son de La
+ *    Taberna, pero **no se borran**: el Taller las adopta al arrancar para que
+ *    nadie pierda su hueco del hotbar. Mientras tanto siguen funcionando,
+ *    porque `openWorkshop()` redirige al Taller (ver taller-bridge.js).
  */
 
 const OWNERSHIP = () => CONST.DOCUMENT_OWNERSHIP_LEVELS;
@@ -39,7 +45,7 @@ function macroPlan() {
       command: "game.tabernaApuestas.openCasino();" },
   ];
 
-  const wager = gamesOfKind("wager");
+  const wager = wagerGames();
   // Una macro directa por juego solo tiene sentido si hay más de uno: con uno
   // solo sería un duplicado del portal.
   if (wager.length > 1) {
@@ -53,27 +59,22 @@ function macroPlan() {
     }
   }
 
-  const crafting = gamesOfKind("crafting");
-  if (crafting.length) {
-    plan.push({ key: "portal:crafting", name: "Taller de Elaboración", icon: "icons/svg/lightning.svg",
-      command: "game.tabernaApuestas.openWorkshop();" });
-    if (crafting.length > 1) {
-      for (const g of crafting) {
-        plan.push({
-          key: `game:${g.id}`,
-          name: `Taller: ${g.label}`,
-          icon: "icons/svg/lightning.svg",
-          command: `game.tabernaApuestas.openWorkshop({ onlyGameId: "${g.id}" });`,
-        });
-      }
-    }
-  }
-
   return plan;
+}
+
+/**
+ * ¿Es una macro del Taller de la 1.2.1? Ya no es nuestra, pero tampoco se
+ * toca: la adopta el módulo del Taller (ver el punto 5 de arriba).
+ */
+function isWorkshopMacro(macro) {
+  const key = macro.getFlag?.(MODULE_ID, "key");
+  if (key === "portal:crafting" || key === "game:potions") return true;
+  return typeof macro.command === "string" && macro.command.includes("game.tabernaApuestas.openWorkshop");
 }
 
 /** ¿Es una macro nuestra? Por flag si lo tiene, y si no, por el comando. */
 function isOurMacro(macro) {
+  if (isWorkshopMacro(macro)) return false;
   if (macro.getFlag?.(MODULE_ID, "key")) return true;
   // Las macros creadas por versiones anteriores a la 1.2.1 no llevan flag.
   // El comando es el criterio fiable: cualquiera de las nuestras lo invoca, y
@@ -230,7 +231,7 @@ function reportToUser(report, verbose) {
 export async function seedHotbar() {
   if (game.user.getFlag(MODULE_ID, HOTBAR_DONE_FLAG)) return;
 
-  const portalKeys = ["portal:wager", "portal:crafting"];
+  const portalKeys = ["portal:wager"];
   const macros = portalKeys
     .map((key) => game.macros.find((m) => m.getFlag(MODULE_ID, "key") === key))
     .filter(Boolean);

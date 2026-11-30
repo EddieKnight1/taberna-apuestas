@@ -4,6 +4,10 @@ Módulo de Foundry VTT para jugar minijuegos de apuestas contra la IA o
 contra otro jugador, apostando el oro de la ficha de personaje. Pensado
 para D&D 5e, Foundry v14.
 
+> **La elaboración de pociones ya no está aquí.** Desde la 1.3.0 es un módulo
+> propio: [El Taller de Elaboración de Pociones](https://github.com/EddieKnight1/taller-elaboracion-pociones).
+> Ver [El Taller se ha ido a su propio módulo](#el-taller-se-ha-ido-a-su-propio-módulo).
+
 Juegos disponibles:
 
 - **Perudo (Dados del Mentiroso)**: dados ocultos, se sube la apuesta o se
@@ -20,11 +24,6 @@ Juegos disponibles:
   característica más alta del personaje entre Fuerza, Destreza,
   Inteligencia, Sabiduría o Carisma (la Constitución no entra en esta
   comparación: esa es el aguante).
-- **Elaboración de Pociones** (un solo jugador, sin apuesta y sin rival):
-  eliges qué poción quieres elaborar, pagas los ingredientes por adelantado
-  y afrontas tres rondas de pruebas de habilidad contra la CD de la poción.
-  Los éxitos deciden la calidad, y la calidad decide si el objeto acaba con
-  efectos adicionales o con inconvenientes. Ver la sección propia más abajo.
   > **Sobre el "pool de Constitución"**: usé la puntuación de Constitución
   > tal cual (p.ej. CON 14 = 14 tiradas de aguante antes de fatigarse), no
   > el modificador. Si preferís que sea el modificador (o cualquier otro
@@ -63,148 +62,31 @@ Juegos disponibles:
   jugador antes de crear la partida; Pulsos lo usa para el bono de
   Atletismo y el aguante).
 
-## El Taller de Elaboración
+## El Taller se ha ido a su propio módulo
 
-Los juegos de elaboración viven en un portal aparte del de apuestas, porque no
-comparten nada: no hay rival, no hay apuesta y el premio es un objeto.
+Hasta la 1.2.1 este módulo traía también **El Taller de Elaboración** de
+pociones. En la 1.3.0 se separó en
+[El Taller de Elaboración de Pociones](https://github.com/EddieKnight1/taller-elaboracion-pociones)
+(`taller-elaboracion-pociones`), que tiene sus propias reglas, ajustes y macros.
 
-- `game.tabernaApuestas.openCasino()` → **La Taberna**: Perudo, Duelo de Dados
-  y Pulsos.
-- `game.tabernaApuestas.openWorkshop()` → **El Taller**: la elaboración.
+Si lo usabas, instala y activa el Taller. Esta 1.3.0 es una **versión puente**
+para que el cambio no rompa nada:
 
-Si algo no responde, `game.tabernaApuestas.diagnose()` vuelca en la consola
-(F12) la versión, el sistema, los juegos registrados y los ajustes que se
-pueden leer.
+- Las **pociones que ya tienen los jugadores** siguen aplicando sus efectos al
+  beberlas. Si el Taller está activo, se encarga él y La Taberna se aparta,
+  para no aplicarlos dos veces.
+- La macro **"Taller de Elaboración"** no se borra: si el Taller está activo,
+  la adopta sin moverla del hotbar. Mientras tanto,
+  `game.tabernaApuestas.openWorkshop()` abre el Taller si está activo, o te
+  dice que lo instales.
+- Los **ajustes del Taller** que tuvieras se quedan guardados en el mundo, y el
+  Taller los copia la primera vez que arranca.
+- El Taller trae una macro para **convertir** las pociones de las fichas de los
+  jugadores y corregirles la activación (gastaban una acción en vez de una
+  acción adicional).
 
-Cada portal crea sus propias macros en el hotbar. Un juego declara a cuál
-pertenece con `kind: "wager"` o `kind: "crafting"` en el registro, y cada juego
-del taller aporta su propio desplegable de qué elaborar, así que añadir mañana
-comida, armas o armaduras no obliga a tocar el portal.
-
-## Elaboración de Pociones
-
-> Basado en el **"Potion Brewing Minigame"** de **Sanctum of Maps**
-> ([enlace al original](https://www.patreon.com/sanctumofmaps/posts/potion-brewing-d-156380492)).
-> Ver [Créditos](#créditos) para el detalle de qué viene de ahí y qué es
-> adaptación propia.
-
-A diferencia del resto de juegos, este es de **un solo jugador**: no hay
-rival, no hay bote y el premio no es oro sino un objeto en la ficha.
-
-**Cómo funciona.** El jugador elige una poción del catálogo (24 pociones en
-cinco categorías). Esa elección fija la CD y el coste: la dificultad no es
-aleatoria, se paga por ella. El coste se cobra al empezar y **no se devuelve
-aunque la elaboración fracase** — ese riesgo es lo que justifica que elaborar
-salga mucho más barato que comprar.
-
-| Rareza | CD | Precio de referencia en tienda | Coste por defecto |
-|---|---:|---:|---:|
-| Común | 10 | 50 gp | 12 gp |
-| Poco común | 12 | 200 gp | 50 gp |
-| Rara | 14 | 1.000 gp | 250 gp |
-| Muy rara | 16 | 5.000 gp | 1.250 gp |
-
-Los cuatro costes son ajustables desde los settings del mundo.
-
-**Las tres rondas.** En cada una, el jugador elige una habilidad de la lista de
-esa ronda y tira contra la CD:
-
-1. **Preparación** — Arcanos, Naturaleza, Medicina, Historia. Con éxito, además
-   arrastra **+2 a la tirada de la ronda 2**.
-2. **Elaboración** — Percepción, Juego de Manos, Investigación, Supervivencia.
-   Al fallar, se tira en la tabla de **Percances**.
-3. **Acabado** — Religión, Perspicacia, Interpretación. El éxito da un **Efecto
-   Adicional**; el fallo, un **Inconveniente**.
-
-Las tres listas son configurables: *Configurar ajustes → Módulos → Elaboración:
-habilidades por ronda* abre una pantalla con las 18 habilidades de dnd5e en
-casillas, una columna por ronda.
-
-**Los percances pasan de verdad.** La elaboración ocurre durante el juego, así
-que los percances afectan al alquimista en el momento: la *Explosión* tira su
-1d6 y lo resta de los puntos de golpe, y los *Humos tóxicos* tiran la salvación
-de Constitución del personaje contra la CD de la poción y le dejan Envenenado si
-la falla. Todo queda escrito en el chat, y se puede desactivar con *Pociones:
-aplicar el daño de los percances*.
-
-**Resultado final.** Tres éxitos dan una poción perfecta (que suma un Efecto
-Adicional más), dos una estándar, uno una poción débil (que suma un
-Inconveniente más) y cero una elaboración fallida: sin poción y con un percance
-encima.
-
-**Las tablas van por categoría.** Los Efectos Adicionales y los Inconvenientes
-son distintos para cada tipo de poción, para que no salga nunca un resultado
-incoherente con lo que se está elaborando.
-
-**El objeto resultante.** El módulo **no trae su propio compendio de pociones**:
-clona el objeto original y le añade lo que haya salido. Así el objeto siempre
-coincide con la versión de dnd5e que tenga cada mesa.
-
-De dónde se clona es configurable: *Pociones: compendios de origen* guarda una
-**lista ordenada** de compendios y se consultan en orden hasta dar con la
-poción, porque el compendio del sistema dnd5e no las trae todas. El orden
-decide además qué versión gana si un objeto está en varios. Si no aparece en
-ninguno, el módulo avisa diciendo qué nombre buscó y no crea nada.
-
-**Cuánto vale.** El precio del objeto creado **no se hereda del compendio de
-origen**: se calcula desde el coste de elaboración, para que las dos puntas de
-la economía estén ancladas a la misma cifra y un compendio con precios altos no
-convierta la elaboración en una imprenta de dinero.
-
-    precio = coste de elaboración × calidad × multiplicador de reventa
-
-La calidad vale ×0,5 en una poción débil, ×1 en una estándar y ×2,5 en una
-perfecta. Como lo normal es que un comerciante pague la mitad del precio
-marcado, el multiplicador por defecto de 2 hace que el jugador recupere el
-coste multiplicado por la calidad:
-
-| Rareza | Débil | Estándar | Perfecta |
-|---|---:|---:|---:|
-| Común | 12 gp | 24 gp | 60 gp |
-| Poco común | 50 gp | 100 gp | 250 gp |
-| Rara | 250 gp | 500 gp | 1.250 gp |
-| Muy rara | 1.250 gp | 2.500 gp | 6.250 gp |
-
-Es decir: una poción débil se vende por la mitad de lo que costó hacerla, una
-estándar por lo que costó, y solo una perfecta deja beneficio. Elaborar sigue
-mereciendo mucho la pena para usar las pociones uno mismo, pero deja de ser un
-negocio. El multiplicador es configurable, y puesto a 0 el objeto conserva el
-precio del compendio.
-
-**Qué hace el objeto por sí solo.** Con *Pociones: aplicar los efectos
-automáticamente* activado (por defecto), la poción elaborada aplica de verdad
-lo que dicen las tablas al consumirla:
-
-- Coste de activación a acción adicional (*De trago rápido*).
-- Un dado más o menos de curación o de daño (*Concentrada*, *Aguada*).
-- Curación o daño maximizados, sin tirar (*Certera*, dosis doble en rarezas altas).
-- Duración duplicada o a la mitad (*Persistente*, *Fugaz*).
-- Efectos activos para los puntos de golpe temporales (*Vigorizante*), las
-  condiciones (*Defectuosa* deja Envenenado), la velocidad (*Rígida*) y la
-  desventaja en Sigilo (*Llamativa*).
-- Retirar condiciones al beber (*Purificante* quita Envenenado).
-
-Estos últimos los aplica el módulo directamente sobre quien consume la poción,
-no la actividad de dnd5e: así funcionan aunque no tengas ningún token
-seleccionado como objetivo y sin necesidad de Midi-QOL ni ningún otro módulo de
-automatización.
-
-Las fórmulas se tiran **al elaborar**, no al beber: la poción lleva escrito
-*"+4 puntos de golpe temporales"*, no *"1d6"*.
-
-Lo que depende del criterio del DM (*Compartida*, *Errática*, *Lenta*,
-*Caduca*, ventajas situacionales…) no se puede automatizar: queda escrito en la
-descripción marcado como **"aplícalo a mano"**, y el módulo lo lista al
-terminar la elaboración para que nadie se lo encuentre por sorpresa. Dos
-resultados de largo plazo (*Amarga* y *Con resaca*) crean un efecto en la ficha
-sin mecánica asociada, solo como recordatorio con cronómetro.
-
-**Lo que el módulo no arregla.** Si una poción del SRD no automatiza su propio
-efecto —la Poción de fuerza de gigante no cambia la Fuerza al beberla, la
-Poción de crecimiento no aplica *agrandar*— eso es del objeto base del sistema,
-no de la elaboración: comprada en una tienda se comporta igual. Este módulo
-añade lo que sale en las tablas encima del objeto, pero no reescribe las
-pociones del SRD.
+En la próxima versión de La Taberna se retira todo esto, junto con la
+dependencia de Midi-QOL y DAE, que los juegos de apuestas no necesitan.
 
 ## Dice So Nice
 
@@ -220,20 +102,12 @@ los números.
 
 ## Settings (Configurar ajustes → Módulos)
 
-Los ajustes están repartidos en **tres bloques**. En la lista general solo
-quedan los cuatro que comparten las dos mitades del módulo; el resto se edita
-desde dos ventanas propias, que son además el corte del futuro split en dos
-módulos independientes:
+En la lista general quedan los cuatro de dados y chat; el resto se edita
+desde **Configurar La Taberna** (límite diario, apuestas mínima y máxima,
+rivales y reglas de Pulsos). La ventana tiene altura máxima y hace scroll, así
+que se ve entera también en pantallas pequeñas.
 
-- **Configurar La Taberna** — límite diario, apuestas mínima y máxima, rivales
-  y reglas de Pulsos.
-- **Configurar El Taller** — límite diario de elaboraciones, costes por rareza,
-  multiplicador de precio y automatización de los efectos.
-- **Elaboración: habilidades por ronda** y **Pociones: compendios de origen**
-  siguen teniendo su propia pantalla, porque no son simples campos.
-
-El GM puede ajustar estos interruptores desde el menú estándar de Foundry
-(no hace falta ninguna pantalla propia):
+Estos son los ajustes:
 
 - **Partidas máximas por jugador al día** (por defecto: 3): cuántas
   partidas —del juego que sea, el que el jugador elija— puede iniciar o
@@ -272,28 +146,6 @@ El GM puede ajustar estos interruptores desde el menú estándar de Foundry
   Fuerza → Atletismo, Destreza → Juego de Manos, Inteligencia → Historia,
   Sabiduría → Percepción, Carisma → Persuasión — cambia cualquiera de
   estas cinco si tu mesa asocia otra habilidad a esa característica.
-- **Pociones: elaboraciones por jugador al día** (por defecto: 1): cuántas
-  pociones puede intentar elaborar cada jugador por día. Lleva su **propia
-  cuenta**, separada del límite de partidas de apuestas: elaborar una poción no
-  gasta las partidas de Perudo del día, ni al revés. 0 = sin límite.
-- **Pociones: coste de elaborar una común / poco común / rara / muy rara (gp)**:
-  cuatro ajustes con el coste de cada rareza.
-- **Pociones: compendios de origen** (botón): lista ordenada de compendios de
-  los que se clonan las pociones originales, con casillas y flechas para
-  ordenarlos.
-- **Pociones: buscar también en el resto de compendios** (por defecto activado):
-  red de seguridad si la poción no aparece en ninguno de los configurados.
-- **Pociones: multiplicador del precio de la poción elaborada** (por defecto 2):
-  de él sale el precio del objeto creado, junto con el coste de elaboración y la
-  calidad. 0 conserva el precio que traiga el compendio de origen.
-- **Pociones: aplicar los efectos automáticamente** (por defecto activado): que
-  la poción elaborada haga lo que dicen las tablas al consumirla, en vez de
-  dejarlo solo escrito.
-- **Pociones: aplicar el daño de los percances** (por defecto activado): restar
-  de la ficha el daño de la explosión.
-- **Elaboración: habilidades por ronda** (botón): abre una pantalla propia para
-  marcar con casillas qué habilidades se pueden usar en cada una de las tres
-  rondas. No deja guardar una ronda sin ninguna habilidad.
 - **Usar Dice So Nice** (casilla): activa o desactiva la integración con
   el módulo Dice So Nice. Por defecto se marca sola en cuanto detecta que
   Dice So Nice está instalado y activo (y si no lo está, queda
@@ -314,18 +166,13 @@ El GM puede ajustar estos interruptores desde el menú estándar de Foundry
 |---|---|
 | Foundry VTT | **14** o superior |
 | Sistema dnd5e | **6.0.0** o superior |
-| [Midi-QOL](https://foundryvtt.com/packages/midi-qol) | **14.7.0** o superior — **requerido** |
-| [Dynamic Active Effects (DAE)](https://foundryvtt.com/packages/dae) | **14.6.4** o superior — **requerido** |
+| [Midi-QOL](https://foundryvtt.com/packages/midi-qol) | **14.7.0** o superior — requerido **solo en la 1.3.0** |
+| [Dynamic Active Effects (DAE)](https://foundryvtt.com/packages/dae) | **14.6.4** o superior — requerido **solo en la 1.3.0** |
 | [Dice So Nice](https://foundryvtt.com/packages/dice-so-nice) | opcional, para animar las tiradas |
+| [El Taller de Elaboración de Pociones](https://github.com/EddieKnight1/taller-elaboracion-pociones) | opcional, para elaborar pociones |
 
-Midi-QOL y DAE los necesita el **Taller de Elaboración**: resuelven las
-salvaciones, aplican el daño a los objetivos y ofrecen las pociones como
-reacción. Foundry no deja habilitar el módulo si no están instalados.
-
-Además se comprueba en el arranque que estén **activos** y por encima de la
-versión mínima, porque el manifiesto no cubre esos dos casos. Si algo falla, el
-GM recibe un aviso, el Taller desaparece del portal y de las macros, y **los
-juegos de apuestas siguen funcionando** — no dependen de nada.
+Los juegos de apuestas no usan Midi-QOL ni DAE. Siguen en el manifiesto solo
+durante la 1.3.0, la versión puente del split, y se retiran en la próxima.
 
 > Midi-QOL requiere a su vez **libwrapper** y **socketlib**. Foundry te los
 > ofrecerá al instalarlo.
@@ -344,8 +191,8 @@ https://github.com/EddieKnight1/taberna-apuestas/releases/latest/download/module
    de usuario de Foundry, en `Data/modules/`.
    (Ruta típica: `%localappdata%/FoundryVTT/Data/modules/` en Windows, o la
    que uses si tienes un servidor dedicado.)
-2. Instala **Midi-QOL** y **DAE** si no los tienes: sin ellos Foundry no deja
-   habilitar este módulo.
+2. Instala **Midi-QOL** y **DAE** si no los tienes: en la 1.3.0 Foundry no deja
+   habilitar este módulo sin ellos.
 3. Abre tu mundo, ve a **Ajustes → Gestionar Módulos** y activa
    **"La Taberna de las Apuestas"**.
 
@@ -420,34 +267,15 @@ https://github.com/EddieKnight1/taberna-apuestas/releases/latest/download/module
   resto del módulo).
 - Un juego de dados para beber, llevando la cuenta de "tragos" en vez de
   (o además de) el oro.
-- Aplicar mecánicamente (no solo por texto) los efectos de elaboración que
-  tienen un equivalente en `system.activities` de dnd5e, cuando esa estructura
-  se estabilice entre versiones.
 - Soporte multi-sistema (Pathfinder 2e, etc.) generalizando `currency.js` y
   `dnd5e-actor.js`.
 
 ## Créditos
 
-### Elaboración de Pociones
-
-El minijuego de elaboración está basado en el **"Potion Brewing Minigame"** de
-**Sanctum of Maps**:
-
-https://www.patreon.com/sanctumofmaps/posts/potion-brewing-d-156380492
-
-De ese material vienen la estructura del desafío (las tres rondas de
-Preparación, Elaboración y Acabado con sus listas de habilidades), el recuento
-de éxitos y fallos, la escala de calidad de la poción, la tabla de dificultad
-por rareza y las tablas de Percances, Efectos Adicionales e Inconvenientes que
-sirvieron de punto de partida.
-
-Son adaptación propia de este módulo: la implementación en Foundry VTT, el
-catálogo de 24 pociones, la separación de las tablas por categoría de poción
-para que ningún resultado sea incoherente, el sistema de costes por rareza y la
-automatización de los efectos sobre el objeto y la ficha.
-
-Este módulo no está respaldado por Sanctum of Maps ni asociado a ellos. Si te
-gusta el minijuego, apoya el original en su Patreon.
+El minijuego de elaboración de pociones, basado en el "Potion Brewing
+Minigame" de Sanctum of Maps, se fue con
+[El Taller de Elaboración de Pociones](https://github.com/EddieKnight1/taller-elaboracion-pociones);
+sus créditos están allí.
 
 ## Licencia
 

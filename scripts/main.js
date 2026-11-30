@@ -3,7 +3,7 @@ import { registerSettings } from "./settings.js";
 import { PLAYER_COLORS } from "./player-colors.js";
 import { registerConsumptionHooks } from "./potion-consumption.js";
 import { syncMacros, seedHotbar, cleanupMacros } from "./macros.js";
-import { reportMissingDependencies, craftingAvailable } from "./dependencies.js";
+import { tallerActive } from "./taller-bridge.js";
 
 Hooks.once("init", () => {
   // ORDEN IMPORTANTE: el controlador se crea PRIMERO y fuera de cualquier
@@ -17,9 +17,10 @@ Hooks.once("init", () => {
   game.tabernaApuestas.cleanupMacros = cleanupMacros;
 
   guard("registrar los ajustes", registerSettings);
-  // Los efectos de las pociones elaboradas los aplica el módulo al consumirlas,
-  // no la actividad de dnd5e (ver potion-consumption.js para el porqué).
-  guard("registrar los hooks de consumo", registerConsumptionHooks);
+  // CÓDIGO PUENTE: las pociones elaboradas con la 1.2.1 aplican sus efectos al
+  // beberlas. Si El Taller de Elaboración está activo, lo hace él y La
+  // Taberna se aparta, para no aplicarlos dos veces (ver taller-bridge.js).
+  if (!tallerActive()) guard("registrar los hooks de consumo", registerConsumptionHooks);
 });
 
 /**
@@ -60,10 +61,6 @@ Hooks.once("diceSoNiceReady", (dice3d) => {
 Hooks.once("ready", async () => {
   guard("iniciar el controlador", () => game.tabernaApuestas.init());
 
-  // El Taller necesita Midi-QOL y DAE. Si faltan, se avisa y el Taller queda
-  // fuera del portal y de las macros; la Taberna de apuestas sigue entera.
-  guard("comprobar las dependencias", reportMissingDependencies);
-
   // Las macros las crea y ordena SOLO el GM (ver macros.js). El hotbar se
   // siembra una vez por usuario.
   try {
@@ -77,7 +74,6 @@ Hooks.once("ready", async () => {
   console.log(
     `Taberna de Apuestas | v${version} lista. ` +
       "game.tabernaApuestas.openCasino() para las apuestas, " +
-      (craftingAvailable() ? "game.tabernaApuestas.openWorkshop() para el taller, " : "") +
       "game.tabernaApuestas.diagnose() si algo no responde, " +
       "game.tabernaApuestas.cleanupMacros() para reordenar las macros."
   );

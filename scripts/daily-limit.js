@@ -1,12 +1,10 @@
 import { MODULE_ID, getSetting } from "./settings.js";
 
-// Cada contador diario se guarda en su propia flag del usuario, p.ej.
+// El contador diario se guarda en una flag del usuario:
 // user.flags["taberna-apuestas"].dailyPlay = { date, count }.
-// Las partidas de apuestas y las elaboraciones de pociones llevan cuentas
-// SEPARADAS a propósito: elaborar una poción no debería gastarte las partidas
-// de Perudo del día, ni al revés.
+// (Hasta la 1.2.1 también había aquí un contador de elaboraciones de pociones;
+// se fue con El Taller de Elaboración a su propio módulo.)
 const FLAG_KEY = "dailyPlay";
-const CRAFT_FLAG_KEY = "dailyCraft";
 
 function todayKey() {
   const d = new Date();
@@ -40,20 +38,6 @@ export function getRemainingGamesToday(user = game.user) {
 
 export function getDailyLimit() {
   return getSetting("dailyGameLimit");
-}
-
-/** Cuántas elaboraciones de pociones le quedan hoy a este usuario. */
-export function getRemainingCraftsToday(user = game.user) {
-  return remainingToday(user, CRAFT_FLAG_KEY, getSetting("dailyCraftLimit"));
-}
-
-export function getDailyCraftLimit() {
-  return getSetting("dailyCraftLimit");
-}
-
-/** Registra que este usuario acaba de empezar una elaboración de poción. */
-export async function registerCraftDone(user = game.user) {
-  await registerUse(user, CRAFT_FLAG_KEY, getSetting("dailyCraftLimit"));
 }
 
 /**

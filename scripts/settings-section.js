@@ -12,14 +12,18 @@ const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
  *
  * La clase no sabe nada de los ajustes concretos. Lee la definición de cada
  * uno del registro de Foundry (`game.settings.settings`) y pinta el control
- * que toca. Así, el día que el módulo se parta en dos, cada mitad se lleva su
- * lista de claves y esta clase se va con las dos sin tocar nada.
+ * que toca. En la 1.3.0 el módulo se partió en dos y el Taller se llevó una
+ * copia de esta clase con su propia lista de claves.
  */
 export class SettingsSectionApp extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     tag: "div",
+    // Altura máxima y scroll en el CSS (taberna-window / taberna-settings-window):
+    // hasta la 1.2.1 la ventana crecía con el contenido y en pantallas pequeñas
+    // no se veía el final ni el botón de Guardar.
+    classes: ["taberna-window", "taberna-settings-window"],
     position: { width: 620, height: "auto" },
-    window: { icon: "fa-solid fa-sliders" },
+    window: { icon: "fa-solid fa-sliders", resizable: true },
   };
 
   static PARTS = {

@@ -1,10 +1,5 @@
 import { SKILLS_ES } from "./dnd5e-actor.js";
-import { DEFAULT_ROUND_SKILLS } from "./crafting-skills.js";
-import { CraftingSkillsMenu } from "./crafting-skills-menu.js";
-import { ItemSourcesMenu } from "./item-sources-menu.js";
-import { DEFAULT_ITEM_PACKS } from "./item-sources.js";
 import { SettingsSectionApp } from "./settings-section.js";
-import { craftingAvailable, missingSummary } from "./dependencies.js";
 
 export { MODULE_ID } from "./module-id.js";
 import { MODULE_ID } from "./module-id.js";
@@ -141,122 +136,12 @@ export function registerSettings() {
     });
   }
 
-  /* ---------------- Elaboración de Pociones ---------------- */
-
-  game.settings.register(MODULE_ID, "dailyCraftLimit", {
-    name: "Pociones: elaboraciones por jugador al día",
-    hint: "Cuántas pociones puede intentar elaborar cada jugador por día. Lleva su propia cuenta, separada del límite de partidas de apuestas: elaborar no gasta las partidas de Perudo del día. 0 = sin límite.",
-    scope: "world",
-    config: false,
-    type: Number,
-    default: 1,
-    range: { min: 0, max: 20, step: 1 },
-  });
-
-  const potionCosts = {
-    potionCostCommon: { label: "común", def: 12, shop: 50 },
-    potionCostUncommon: { label: "poco común", def: 50, shop: 200 },
-    potionCostRare: { label: "rara", def: 250, shop: 1000 },
-    potionCostVeryRare: { label: "muy rara", def: 1250, shop: 5000 },
-  };
-  for (const [key, { label, def, shop }] of Object.entries(potionCosts)) {
-    game.settings.register(MODULE_ID, key, {
-      name: `Pociones: coste de elaborar una ${label} (gp)`,
-      hint: `Lo que cuesta intentar elaborar una poción ${label}, ingredientes incluidos. Se cobra al empezar y no se devuelve aunque la elaboración fracase. Por defecto ${def} gp, un 25% del precio de referencia en tienda (${shop} gp).`,
-      scope: "world",
-      config: false,
-      type: Number,
-      default: def,
-      range: { min: 0, max: 20000, step: 1 },
-    });
-  }
-
-  const sourcesMenuOk = registerMenuSafely("itemSourcesMenu", {
-    name: "Pociones: compendios de origen",
-    label: "Configurar compendios",
-    hint: "Elige de qué compendios se clonan las pociones y en qué orden se consultan. El del sistema dnd5e no las trae todas, así que aquí se pueden añadir módulos de objetos.",
-    icon: "fa-solid fa-book-atlas",
-    type: ItemSourcesMenu,
-    restricted: true,
-  });
-
-  game.settings.register(MODULE_ID, "itemPacks", {
-    // Normalmente se edita desde el menú de arriba. Si ese menú no se pudo
-    // registrar, se muestra como campo de texto para no perder la función.
-    name: "Pociones: compendios de origen (separados por comas)",
-    hint: "Colecciones de compendio, en orden de preferencia. Ejemplo: dnd5e.items,dnd-item-compendium-by-gwill.items",
-    scope: "world",
-    config: !sourcesMenuOk,
-    type: String,
-    default: DEFAULT_ITEM_PACKS.join(","),
-  });
-
-  game.settings.register(MODULE_ID, "searchAllItemPacks", {
-    name: "Pociones: buscar también en el resto de compendios",
-    hint: "Si la poción no aparece en ninguno de los compendios configurados, buscarla en cualquier otro compendio de objetos disponible antes de darse por vencido. Útil como red de seguridad, pero puede clonar una versión del objeto que no esperabas.",
-    scope: "world",
-    config: false,
-    type: Boolean,
-    default: true,
-  });
-
-  game.settings.register(MODULE_ID, "craftedResaleFactor", {
-    name: "Pociones: multiplicador del precio de la poción elaborada",
-    hint: "El precio del objeto creado se calcula como coste de elaboración × calidad (×0,5 débil, ×1 estándar, ×2,5 perfecta) × este multiplicador, en vez de heredar el precio del compendio de origen. Como los comerciantes suelen pagar la mitad del precio marcado, el valor 2 hace que el jugador recupere el coste multiplicado por la calidad. Súbelo para que elaborar sea más rentable, bájalo para lo contrario. 0 = no tocar el precio y conservar el del compendio.",
-    scope: "world",
-    config: false,
-    type: Number,
-    default: 2,
-    range: { min: 0, max: 10, step: 0.5 },
-  });
-
-  game.settings.register(MODULE_ID, "automatePotionEffects", {
-    name: "Pociones: aplicar los efectos automáticamente",
-    hint: "Intenta que la poción elaborada HAGA lo que dicen las tablas al consumirla (coste de activación, dados de curación o daño, duración, puntos de golpe temporales, condiciones) en vez de dejarlo solo escrito en la descripción. Lo que no se pueda automatizar queda marcado como 'aplícalo a mano'. Desactívalo si prefieres controlar tú todos los efectos.",
-    scope: "world",
-    config: false,
-    type: Boolean,
-    default: true,
-  });
-
-  game.settings.register(MODULE_ID, "applyMishapDamage", {
-    name: "Pociones: aplicar el daño de los percances",
-    hint: "Si un percance hace estallar el preparado, restar el daño directamente de los puntos de golpe del personaje. Si se desactiva, el daño se anuncia pero lo aplica el DM.",
-    scope: "world",
-    config: false,
-    type: Boolean,
-    default: true,
-  });
-
-  const skillsMenuOk = registerMenuSafely("craftingSkillsMenu", {
-    name: "Elaboración: habilidades por ronda",
-    label: "Configurar habilidades",
-    hint: "Elige con casillas qué habilidades puede usar el jugador en cada una de las tres rondas de elaboración.",
-    icon: "fa-solid fa-flask",
-    type: CraftingSkillsMenu,
-    restricted: true,
-  });
-
-  // Las tres listas se guardan como texto (claves separadas por comas) y se
-  // editan desde el menú de arriba. Si el menú no se pudo registrar, se
-  // muestran como campos de texto para no quedarse sin poder cambiarlas.
-  const roundNames = ["Preparación", "Elaboración", "Acabado"];
-  DEFAULT_ROUND_SKILLS.forEach((defaults, i) => {
-    game.settings.register(MODULE_ID, `craftSkillsRound${i + 1}`, {
-      name: `Elaboración: habilidades de la ronda ${i + 1} (${roundNames[i]})`,
-      hint: "Claves de habilidad de dnd5e separadas por comas. Ejemplo: arc,nat,med,his",
-      scope: "world",
-      config: !skillsMenuOk,
-      type: String,
-      default: defaults.join(","),
-    });
-  });
-
-  /* ---------------- Los dos bloques ---------------- */
+  /* ---------------- El bloque de La Taberna ---------------- */
   // Todo lo de arriba se registró con config:false salvo los cuatro ajustes
-  // comunes, que son los únicos que se quedan sueltos en la pestaña general.
-  // Cada mitad del módulo se edita desde su propia ventana, que además es el
-  // corte exacto del futuro split en dos módulos.
+  // comunes, que se quedan sueltos en la pestaña general. Los ajustes del
+  // Taller de Elaboración se fueron con él a su propio módulo en la 1.3.0:
+  // sus valores siguen guardados en el mundo bajo este id y el Taller los
+  // copia la primera vez que arranca.
 
   registerMenuSafely("wagerSettingsMenu", {
     name: "La Taberna: juegos de apuestas",
@@ -266,15 +151,6 @@ export function registerSettings() {
     type: WagerSettingsMenu,
     restricted: true,
   });
-
-  registerMenuSafely("craftingSettingsMenu", {
-    name: "El Taller: elaboración de pociones",
-    label: "Configurar El Taller",
-    hint: "Límite diario de elaboraciones, costes por rareza y automatización de los efectos.",
-    icon: "fa-solid fa-flask",
-    type: CraftingSettingsMenu,
-    restricted: true,
-  });
 }
 
 /** Bloque de ajustes de los juegos de apuestas. */
@@ -282,7 +158,7 @@ export class WagerSettingsMenu extends SettingsSectionApp {
   static DEFAULT_OPTIONS = { id: "taberna-settings-wager" };
   static SECTION_TITLE = "La Taberna: juegos de apuestas";
   static SECTION_INTRO =
-    "Ajustes de Perudo, Duelo de Dados y Pulsos. No afectan al Taller de Elaboración.";
+    "Ajustes de Perudo, Duelo de Dados y Pulsos.";
   static SECTION_KEYS = [
     "dailyGameLimit",
     "gmExemptFromDailyLimit",
@@ -297,32 +173,6 @@ export class WagerSettingsMenu extends SettingsSectionApp {
     "pulsosSkillForWis",
     "pulsosSkillForCha",
   ];
-}
-
-/** Bloque de ajustes del Taller de Elaboración. */
-export class CraftingSettingsMenu extends SettingsSectionApp {
-  static DEFAULT_OPTIONS = { id: "taberna-settings-crafting" };
-  static SECTION_TITLE = "El Taller: elaboración de pociones";
-  static SECTION_KEYS = [
-    "dailyCraftLimit",
-    "potionCostCommon",
-    "potionCostUncommon",
-    "potionCostRare",
-    "potionCostVeryRare",
-    "craftedResaleFactor",
-    "searchAllItemPacks",
-    "automatePotionEffects",
-    "applyMishapDamage",
-  ];
-
-  static get SECTION_INTRO() {
-    const base =
-      "Las habilidades de cada ronda y los compendios de origen tienen su propia " +
-      "pantalla en la lista de ajustes del módulo.";
-    return craftingAvailable()
-      ? base
-      : `El Taller está desactivado ahora mismo: ${missingSummary()}. Estos ajustes se guardan igual. ${base}`;
-  }
 }
 
 /**
@@ -372,14 +222,4 @@ const FALLBACKS = {
   useDiceSoNice: false,
   sameDiceColorForAll: false,
   pulsosSkillMode: "athletics",
-  dailyCraftLimit: 1,
-  potionCostCommon: 12,
-  potionCostUncommon: 50,
-  potionCostRare: 250,
-  potionCostVeryRare: 1250,
-  itemPacks: "dnd5e.items",
-  searchAllItemPacks: true,
-  craftedResaleFactor: 2,
-  automatePotionEffects: true,
-  applyMishapDamage: true,
 };

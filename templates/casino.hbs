@@ -1,22 +1,12 @@
 <div class="taberna-casino">
   {{#if limitReached}}
     <p class="hint limit-reached">
-      {{#if crafting}}
-        Ya has elaborado tu(s) {{craftLimit}} pieza(s) de hoy. Vuelve mañana.
-      {{else}}
-        Ya has jugado tus {{dailyLimit}} partidas de hoy en La Taberna. Vuelve mañana.
-      {{/if}}
+      Ya has jugado tus {{dailyLimit}} partidas de hoy en La Taberna. Vuelve mañana.
     </p>
   {{else}}
     <p class="hint">
-      {{#if crafting}}
-        Elige tu personaje y qué quieres elaborar. El coste se cobra al empezar
-        y no se devuelve, salga bien o mal.
-        {{#if remainingCrafts}}Te queda(n) {{remainingCrafts}} elaboración(es) hoy.{{/if}}
-      {{else}}
-        Elige tu personaje y la apuesta antes de retar.
-        {{#if remainingGames}}Te quedan {{remainingGames}} partida(s) hoy.{{/if}}
-      {{/if}}
+      Elige tu personaje y la apuesta antes de retar.
+      {{#if remainingGames}}Te quedan {{remainingGames}} partida(s) hoy.{{/if}}
     </p>
 
     <div class="form-group">
@@ -28,13 +18,11 @@
       </select>
     </div>
 
-    {{#unless crafting}}
-      <div class="form-group">
-        <label>Apuesta (gp)</label>
-        <input type="number" name="wager" value="{{wagerDefault}}" min="{{minWagerGp}}" step="1" />
-      </div>
-      {{#if wagerHint}}<p class="hint wager-hint">{{wagerHint}}</p>{{/if}}
-    {{/unless}}
+    <div class="form-group">
+      <label>Apuesta (gp)</label>
+      <input type="number" name="wager" value="{{wagerDefault}}" min="{{minWagerGp}}" step="1" />
+    </div>
+    {{#if wagerHint}}<p class="hint wager-hint">{{wagerHint}}</p>{{/if}}
 
     <hr />
 
@@ -43,37 +31,21 @@
         <h3><i class="{{icon}}"></i> {{label}}</h3>
         <p class="hint">{{description}}</p>
 
-        {{#if ../crafting}}
-          <div class="form-group">
-            <label>{{this.choiceLabel}}</label>
-            <select data-choice-for="{{this.id}}">
-              {{#each this.choices}}
-                <optgroup label="{{this.groupLabel}}">
-                  {{#each this.options}}
-                    <option value="{{this.id}}">{{this.label}}</option>
-                  {{/each}}
-                </optgroup>
-              {{/each}}
-            </select>
-          </div>
-          <button type="button" data-action="start-solo" data-game-id="{{this.id}}">⚗️ Empezar</button>
-        {{else}}
-          {{#if allowAI}}
-            <button type="button" data-action="challenge-ai" data-game-id="{{id}}">🎲 Jugar contra la IA</button>
-          {{/if}}
+        {{#if allowAI}}
+          <button type="button" data-action="challenge-ai" data-game-id="{{id}}">🎲 Jugar contra la IA</button>
+        {{/if}}
 
-          {{#if users.length}}
-            <ul class="user-list">
-              {{#each users}}
-                <li>
-                  <span>{{this.name}}</span>
-                  <button type="button" data-action="challenge-user" data-user-id="{{this.id}}" data-game-id="{{../id}}">Retar</button>
-                </li>
-              {{/each}}
-            </ul>
-          {{else}}
-            <p class="hint">No hay más jugadores conectados ahora mismo.</p>
-          {{/if}}
+        {{#if users.length}}
+          <ul class="user-list">
+            {{#each users}}
+              <li>
+                <span>{{this.name}}</span>
+                <button type="button" data-action="challenge-user" data-user-id="{{this.id}}" data-game-id="{{../id}}">Retar</button>
+              </li>
+            {{/each}}
+          </ul>
+        {{else}}
+          <p class="hint">No hay más jugadores conectados ahora mismo.</p>
         {{/if}}
       </section>
     {{/each}}

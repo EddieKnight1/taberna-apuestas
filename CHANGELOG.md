@@ -4,6 +4,44 @@ Todas las versiones notables del módulo se documentan aquí.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el versionado sigue [SemVer](https://semver.org/lang/es/).
 
+## [1.3.0] — sin publicar
+
+### Cambiado
+
+- **El Taller de Elaboración se va a su propio módulo:**
+  [El Taller de Elaboración de Pociones](https://github.com/EddieKnight1/taller-elaboracion-pociones)
+  (`taller-elaboracion-pociones`, 1.0.0). La Taberna se queda con los juegos
+  de apuestas (Perudo, Duelo de Dados, Pulsos) y sus ajustes, sin migrar nada.
+  Desaparecen de aquí la ventana *Configurar El Taller*, las de habilidades por
+  ronda y compendios de origen, el límite diario de elaboraciones y el portal
+  del Taller.
+- **Versión puente.** Para que el split no rompa nada durante esta versión:
+  - `game.tabernaApuestas.openWorkshop()` y `startSoloGame()` redirigen al
+    Taller si está activo, o explican qué instalar.
+  - Las pociones elaboradas con la 1.2.1 siguen aplicando sus efectos al
+    beberlas **solo si el Taller no está activo**; si lo está, las gestiona él,
+    para que nunca se apliquen dos veces.
+  - Las macros del Taller que creó la 1.2.1 no se borran, para que el Taller
+    las adopte sin moverlas del hotbar.
+  - Los ajustes del Taller siguen guardados en el mundo; el Taller los copia al
+    arrancar por primera vez.
+  - Midi-QOL y DAE siguen en `requires` solo durante esta versión. Todo lo
+    anterior se retira en la próxima.
+
+### Cambiado (publicación)
+
+- **Workflow de publicación:** además de comprobar el tag y la sintaxis,
+  valida `module.json` y que existan los ficheros que declara, usa Node 22 y
+  fija en el `module.json` publicado la URL de descarga de esa versión
+  concreta (el `manifest` sigue apuntando a la última).
+
+### Corregido
+
+- **Las ventanas no tenían scroll.** *Configurar La Taberna* y el portal
+  crecían con el contenido y en pantallas pequeñas no se veía el final ni el
+  botón de Guardar. Ahora tienen altura máxima, se pueden redimensionar, la
+  lista hace scroll y la barra de Guardar se queda fija abajo.
+
 ## [1.2.1] — 2026-11-29
 
 ### Cambiado

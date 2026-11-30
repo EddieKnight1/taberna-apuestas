@@ -1,6 +1,15 @@
 const MODULE_FLAG = "taberna-apuestas";
 
 /**
+ * CÓDIGO PUENTE (1.3.0). Este fichero se queda en La Taberna solo para las
+ * pociones que se elaboraron con la 1.2.1 o anterior, cuando el Taller vivía
+ * aquí. main.js solo lo registra si El Taller de Elaboración de Pociones NO
+ * está activo: si lo está, el Taller lee estas mismas flags y aplica los
+ * efectos él, y así nunca se aplican dos veces. Se retira en la versión
+ * siguiente a la 1.3.0.
+ */
+
+/**
  * Aplica los efectos de una poción elaborada a quien se la bebe.
  *
  * Por qué existe este fichero en vez de dejárselo a dnd5e: la vía "oficial"
@@ -215,20 +224,4 @@ function statusLabel(statusId) {
   const status = CONFIG.statusEffects?.find((s) => s.id === statusId);
   const name = status?.name ?? status?.label ?? statusId;
   return game.i18n?.localize?.(name) ?? name;
-}
-
-/**
- * Aplica directamente sobre un actor una lista de efectos (datos sueltos, sin
- * objeto de por medio). Lo usan los percances de la elaboración, que le pasan
- * al alquimista mientras está trabajando, no al beber nada.
- */
-export async function applyEffectsToActor(actor, effects) {
-  if (!actor?.isOwner || !effects?.length) return false;
-  try {
-    await actor.createEmbeddedDocuments("ActiveEffect", effects);
-    return true;
-  } catch (err) {
-    console.error("Taberna de Apuestas | No se pudieron aplicar los efectos al actor:", err);
-    return false;
-  }
 }

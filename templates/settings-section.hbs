@@ -1,4 +1,5 @@
 <div class="taberna-settings-section">
+  <div class="section-scroll">
   {{#if intro}}<p class="hint section-intro">{{intro}}</p>{{/if}}
 
   {{#each fields}}
@@ -36,6 +37,7 @@
       {{#if this.hint}}<p class="hint setting-hint">{{this.hint}}</p>{{/if}}
     </div>
   {{/each}}
+  </div>
 
   <footer class="menu-buttons">
     <button type="button" data-action="reset">Restaurar valores por defecto</button>
